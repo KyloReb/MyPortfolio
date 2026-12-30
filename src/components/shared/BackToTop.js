@@ -1,49 +1,37 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { animateScrollToTop } from '../../utils/scrollToTop';
 import './BackToTop.css';
 
-const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-
 const BackToTop = () => {
-  const [visible, setVisible] = useState(false);
-  const rafRef = useRef(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [footerVisible, setFooterVisible] = useState(false);
+  const cancelRef = useRef(null);
+  const visible = scrolled && !footerVisible;
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 600);
+    const onScroll = () => setScrolled(window.scrollY > 600);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      cancelRef.current?.();
     };
   }, []);
 
+  useEffect(() => {
+    const footer = document.querySelector('.site-footer');
+    if (!footer || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => setFooterVisible(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
+
   const scrollToTop = () => {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const start = window.scrollY;
-    if (reduce || start <= 0) {
-      window.scrollTo(0, 0);
-      return;
-    }
-
-    const duration = Math.min(950, Math.max(500, start * 0.14));
-    let startTime = null;
-
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-
-    const step = (now) => {
-      if (startTime === null) startTime = now;
-      const progress = Math.min((now - startTime) / duration, 1);
-      const next = Math.round(start * (1 - easeOutCubic(progress)));
-      window.scrollTo(0, next);
-      if (progress < 1) {
-        rafRef.current = requestAnimationFrame(step);
-      } else {
-        window.scrollTo(0, 0);
-        rafRef.current = null;
-      }
-    };
-
-    rafRef.current = requestAnimationFrame(step);
+    cancelRef.current?.();
+    cancelRef.current = animateScrollToTop();
   };
 
   return (
