@@ -135,11 +135,19 @@ const FeaturedHonor = ({ item, issuerCode, onOpen }) => (
     </span>
 
     <div className="honor-seal">
-      <LaurelWreath />
-      <div className="honor-medallion" aria-hidden="true">
-        <AwardIcon size={26} />
+      <div className="honor-emblem">
+        <LaurelWreath />
+        <div className="honor-medallion" aria-hidden="true">
+          <AwardIcon size={26} />
+        </div>
+        <span className="honor-ribbon">Academic Honor</span>
       </div>
-      <span className="honor-ribbon">Academic Honor</span>
+      {item.gpa && (
+        <div className="honor-gpa-seal" aria-label={`GPA ${item.gpa}`}>
+          <span className="honor-gpa-label">GPA</span>
+          <span className="honor-gpa-value">{item.gpa}</span>
+        </div>
+      )}
     </div>
 
     <div className="honor-copy">
@@ -151,16 +159,9 @@ const FeaturedHonor = ({ item, issuerCode, onOpen }) => (
         <span aria-hidden="true">·</span>
         <span>{item.date}</span>
       </p>
-      {item.description && <p className="honor-description">{item.description}</p>}
     </div>
 
     <div className="honor-side">
-      {item.gpa && (
-        <div className="honor-gpa-seal" aria-label={`GPA ${item.gpa}`}>
-          <span className="honor-gpa-label">GPA</span>
-          <span className="honor-gpa-value">{item.gpa}</span>
-        </div>
-      )}
       <button type="button" className="honor-details-btn" onClick={onOpen}>
         Details
         <span aria-hidden="true">→</span>

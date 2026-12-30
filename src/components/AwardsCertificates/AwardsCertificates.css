@@ -1293,3 +1293,139 @@
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Compact seal column — GPA directly under Academic Honor ribbon
+   ========================================================================== */
+
+.honor-spotlight {
+  grid-template-columns: 146px minmax(0, 1fr) auto;
+  gap: 1rem 1.5rem;
+  padding: 1.35rem 1.5rem;
+}
+
+.honor-seal {
+  width: auto;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.2rem;
+  justify-self: center;
+}
+
+.honor-emblem {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.honor-medallion {
+  width: 68px;
+  height: 68px;
+}
+
+.honor-ribbon {
+  bottom: 0;
+}
+
+.honor-gpa-seal {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.32rem;
+  width: auto;
+  height: auto;
+  min-height: 38px;
+  padding: 0.32rem 0.78rem;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--secondary-color) 45%, transparent);
+  background: color-mix(in srgb, var(--secondary-color) 12%, var(--card-bg));
+  color: var(--secondary-text);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--secondary-color) 16%, transparent);
+  margin-top: 0.1rem;
+}
+
+.honor-gpa-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.honor-gpa-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.honor-side {
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 767px) {
+  .honor-spotlight {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "seal copy"
+      "side side";
+    gap: 0.75rem 0.85rem;
+    padding: 1rem 0.9rem;
+  }
+
+  .honor-seal {
+    grid-area: seal;
+    width: auto;
+    height: auto;
+    gap: 0.18rem;
+    align-self: start;
+  }
+
+  .honor-emblem {
+    width: 86px;
+    height: 86px;
+  }
+
+  .honor-medallion {
+    width: 50px;
+    height: 50px;
+  }
+
+  .honor-ribbon {
+    font-size: 0.49rem;
+    padding: 0.1rem 0.32rem;
+  }
+
+  .honor-gpa-seal {
+    min-height: 34px;
+    padding: 0.26rem 0.62rem;
+    gap: 0.28rem;
+  }
+
+  .honor-gpa-label {
+    font-size: 0.58rem;
+  }
+
+  .honor-gpa-value {
+    font-size: 1.08rem;
+  }
+
+  .honor-side {
+    grid-area: side;
+    flex-direction: row;
+    align-items: center;
+    justify-content: stretch;
+    width: 100%;
+  }
+
+  .honor-details-btn {
+    flex: 1;
+    max-width: none;
+    width: 100%;
+  }
+}
