@@ -90,12 +90,46 @@
   border-color: var(--primary-color);
 }
 
+.resume-modal-iframe-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: #fff;
+}
+
 .resume-modal-iframe {
+  position: relative;
+  z-index: 1;
   width: 100%;
   flex: 1;
   min-height: 0;
   border: none;
   background: #fff;
+}
+
+.resume-iframe-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem;
+  background: var(--card-bg);
+}
+
+.resume-skeleton-title {
+  width: min(240px, 50%);
+  height: 1.2rem;
+  border-radius: 6px;
+}
+
+.resume-skeleton-page {
+  width: min(560px, 90%);
+  flex: 1;
+  border-radius: 12px;
 }
 
 @media (max-width: 640px) {

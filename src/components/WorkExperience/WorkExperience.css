@@ -1450,6 +1450,43 @@
   }
 }
 
+.card-logo-fallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--border-color);
+}
+
+.card-logo-smart {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--section-bg);
+  border: 1px solid var(--border-color);
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.card-logo-smart .card-company-logo {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+}
+
+@media (max-width: 768px) {
+  .card-logo-smart {
+    width: 28px;
+    height: 28px;
+    padding: 3px;
+  }
+}
+
 @media (max-width: 480px) {
   .card-role {
     font-size: 0.96rem;

@@ -373,6 +373,19 @@
   line-height: 0;
 }
 
+.hero-profile-smart {
+  width: 100%;
+  aspect-ratio: 1263 / 1552;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--border-color) 35%, transparent);
+}
+
+.hero-profile-smart .profile-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .profile-image {
   width: 100%;
   height: auto;

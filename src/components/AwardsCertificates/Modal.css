@@ -576,6 +576,13 @@
     border-radius: 10px;
 }
 
+.modal-image-smart {
+    width: 100%;
+    height: 100%;
+    background: #f7f2ec;
+    border-radius: 10px;
+}
+
 .modal-image-wrapper .modal-award-visual {
     min-height: 220px;
     border-radius: 12px;

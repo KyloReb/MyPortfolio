@@ -752,6 +752,16 @@
   transform: scale(1.06);
 }
 
+.project-image .smart-image {
+  width: 100%;
+  height: 100%;
+  background: var(--donut-bg);
+}
+
+.project-image .smart-image-skeleton {
+  background: color-mix(in srgb, var(--border-color) 45%, transparent);
+}
+
 .project-image-fallback,
 .project-modal-image-fallback {
   width: 100%;

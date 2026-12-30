@@ -1,0 +1,560 @@
+/* Shared skeleton, SmartImage, and section skeleton styles */
+
+.skeleton {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--border-color) 55%, transparent) 25%,
+    color-mix(in srgb, var(--border-color) 90%, var(--text-color) 10%) 50%,
+    color-mix(in srgb, var(--border-color) 55%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.35s ease-in-out infinite;
+}
+
+@keyframes skeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.delayed-skeleton {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.delayed-skeleton.is-visible {
+  opacity: 1;
+}
+
+/* SmartImage */
+
+.smart-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--border-color) 35%, transparent);
+}
+
+.smart-image-skeleton {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  z-index: 0;
+}
+
+.smart-image-img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+
+.smart-image-img.is-loaded {
+  opacity: 1;
+}
+
+.smart-image--fallback {
+  background: var(--donut-bg);
+}
+
+/* Section skeleton frames */
+
+.skeleton-section {
+  pointer-events: none;
+  user-select: none;
+}
+
+.skeleton-section * {
+  animation-fill-mode: both;
+}
+
+.sk-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.sk-title {
+  height: 2.2rem;
+  width: min(260px, 55%);
+  margin: 0 auto 0.8rem;
+  border-radius: 10px;
+}
+
+.sk-subtitle {
+  height: 0.9rem;
+  width: min(440px, 75%);
+  margin: 0 auto 1.8rem;
+  border-radius: 6px;
+}
+
+/* Projects skeleton */
+
+.sk-projects-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.sk-projects-lead {
+  min-height: 360px;
+  border-radius: 18px;
+}
+
+.sk-projects-side {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.sk-projects-compact {
+  min-height: 100px;
+  border-radius: 16px;
+}
+
+.sk-projects-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.sk-project-card {
+  height: 280px;
+  border-radius: 16px;
+}
+
+/* Experience skeleton */
+
+.sk-experience-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.sk-experience-current {
+  height: 300px;
+  border-radius: 16px;
+}
+
+.sk-experience-row {
+  height: 84px;
+  border-radius: 14px;
+}
+
+/* Skills skeleton */
+
+.sk-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.sk-skill-block {
+  height: 160px;
+  border-radius: 14px;
+}
+
+.sk-skills-tabs {
+  display: none;
+}
+
+/* GitHub skeleton */
+
+.sk-github-card {
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.15rem;
+  background: var(--card-bg);
+}
+
+.sk-github-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.sk-github-handle {
+  width: 110px;
+  height: 1rem;
+  border-radius: 6px;
+}
+
+.sk-github-btn {
+  width: 150px;
+  height: 42px;
+  border-radius: 10px;
+}
+
+.sk-github-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 0.75rem 0 1rem;
+}
+
+.sk-stat-value {
+  width: 62px;
+  height: 1.5rem;
+  border-radius: 6px;
+  margin-bottom: 0.35rem;
+}
+
+.sk-stat-label {
+  width: 86px;
+  height: 0.75rem;
+  border-radius: 5px;
+}
+
+.sk-github-heatmap {
+  display: grid;
+  grid-template-columns: repeat(26, minmax(0, 1fr));
+  gap: 4px;
+  align-items: end;
+  padding-top: 0.4rem;
+}
+
+.sk-github-bar {
+  border-radius: 3px 3px 1px 1px;
+}
+
+.sk-github-legend {
+  width: 100px;
+  height: 0.75rem;
+  border-radius: 5px;
+  margin: 0.75rem 0 0 auto;
+}
+
+/* Awards skeleton */
+
+.sk-awards-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.sk-awards-filters {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.sk-awards-pill {
+  width: 92px;
+  height: 42px;
+  border-radius: 999px;
+}
+
+.sk-awards-spotlight {
+  height: 150px;
+  border-radius: 18px;
+  margin-bottom: 1rem;
+}
+
+.sk-awards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.sk-award-card {
+  height: 310px;
+  border-radius: 16px;
+}
+
+/* Contact skeleton */
+
+.sk-contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  margin-top: 1rem;
+}
+
+.sk-contact-heading {
+  width: 180px;
+  height: 1.4rem;
+  border-radius: 7px;
+  margin-bottom: 0.75rem;
+}
+
+.sk-contact-line {
+  width: 90%;
+  height: 0.85rem;
+  border-radius: 6px;
+  margin-bottom: 0.45rem;
+}
+
+.sk-contact-row {
+  height: 64px;
+  border-radius: 12px;
+  margin-bottom: 0.5rem;
+}
+
+.sk-contact-form {
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--card-bg);
+  padding: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.sk-contact-input {
+  height: 52px;
+  border-radius: 10px;
+}
+
+.sk-contact-input--tall {
+  height: 128px;
+}
+
+.sk-contact-button {
+  height: 48px;
+  border-radius: 10px;
+}
+
+/* Modal skeleton */
+
+.sk-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.sk-modal-panel {
+  width: min(680px, 100%);
+  max-height: 85vh;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  padding: 1.1rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.sk-modal-media {
+  height: 240px;
+  border-radius: 12px;
+}
+
+.sk-modal-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 0.25rem;
+}
+
+.sk-modal-title {
+  height: 1.3rem;
+  width: 78%;
+  border-radius: 6px;
+  margin-bottom: 0.3rem;
+}
+
+.sk-modal-line {
+  height: 0.8rem;
+  border-radius: 5px;
+}
+
+.sk-modal-line--short { width: 62%; }
+.sk-modal-line--long { width: 100%; }
+
+/* Mobile layouts for section skeletons */
+
+@media (max-width: 900px) {
+  .sk-projects-bento {
+    grid-template-columns: 1fr;
+  }
+
+  .sk-projects-lead {
+    min-height: 240px;
+  }
+
+  .sk-projects-side {
+    grid-template-rows: none;
+    gap: 0.55rem;
+  }
+
+  .sk-projects-compact {
+    min-height: 96px;
+  }
+
+  .sk-projects-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sk-project-card {
+    height: 250px;
+  }
+
+  .sk-skills-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sk-awards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sk-contact-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .sk-container {
+    padding: 0 0.9rem;
+  }
+
+  .sk-title {
+    height: 1.7rem;
+  }
+
+  .sk-projects-row {
+    grid-template-columns: 1fr;
+  }
+
+  .sk-project-card {
+    height: 96px;
+  }
+
+  .sk-experience-current {
+    height: 280px;
+  }
+
+  .sk-experience-row {
+    height: 78px;
+  }
+
+  .sk-skills-tabs {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+  }
+
+  .sk-skill-tab {
+    width: 78px;
+    height: 42px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .sk-skills-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sk-skill-block {
+    height: 130px;
+  }
+
+  .sk-skill-block:not(:first-child) {
+    display: none;
+  }
+
+  .sk-github-card {
+    padding: 0.9rem 0.85rem;
+  }
+
+  .sk-github-btn {
+    width: 82px;
+    height: 38px;
+  }
+
+  .sk-github-stats {
+    gap: 0.5rem;
+  }
+
+  .sk-github-bar {
+    display: block;
+  }
+
+  .sk-github-heatmap {
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .sk-github-bar:nth-child(n + 21) {
+    display: none;
+  }
+
+  .sk-github-legend {
+    margin: 0.6rem auto 0;
+  }
+
+  .sk-awards-controls {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+  }
+
+  .sk-awards-filters {
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .sk-awards-spotlight {
+    height: 210px;
+  }
+
+  .sk-awards-grid {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .sk-award-card {
+    height: 76px;
+  }
+
+  .sk-contact-heading {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .sk-contact-line {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .sk-contact-row {
+    height: 56px;
+  }
+
+  .sk-modal-panel {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .sk-modal-media {
+    height: 170px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background: color-mix(in srgb, var(--border-color) 65%, transparent);
+  }
+
+  .delayed-skeleton,
+  .smart-image-img {
+    transition: none;
+  }
+}

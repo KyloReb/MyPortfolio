@@ -121,6 +121,15 @@
   object-fit: cover;
 }
 
+.project-modal-smart-image {
+  width: 100%;
+  height: 100%;
+}
+
+.project-modal-smart-image .project-modal-image-fallback {
+  min-height: 100%;
+}
+
 .project-modal-slide .project-modal-image-fallback {
   width: 100%;
   height: 100%;

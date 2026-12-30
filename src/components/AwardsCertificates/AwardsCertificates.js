@@ -1,8 +1,12 @@
 // AwardsCertificates.js
-import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useMemo, useRef, useEffect, lazy, Suspense } from 'react';
 import { awardsCertificates } from '../../data/awardsCertificates';
-import AwardsModal from './Modal';
+import SmartImage from '../shared/SmartImage';
+import DelayedSkeleton from '../shared/DelayedSkeleton';
+import { ModalSkeleton } from '../shared/SectionSkeletons';
 import './AwardsCertificates.css';
+
+const AwardsModal = lazy(() => import('./Modal'));
 
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -88,16 +92,15 @@ const AwardVisual = ({ item, variant = 'card' }) => (
 );
 
 const ItemMedia = ({ item }) => {
-  const [failed, setFailed] = useState(false);
-  if (item.type === 'award' || !item.image || failed) {
+  if (item.type === 'award' || !item.image) {
     return <AwardVisual item={item} />;
   }
   return (
-    <img
+    <SmartImage
       src={item.image}
       alt={`${item.title} certificate preview`}
       loading="lazy"
-      onError={() => setFailed(true)}
+      fallback={<AwardVisual item={item} />}
     />
   );
 };
@@ -331,13 +334,15 @@ const AwardsCertificates = () => {
       </div>
 
       {selectedItem && (
-        <AwardsModal
-          item={selectedItem}
-          onClose={handleCloseModal}
-          onBackdropClick={handleBackdropClick}
-          onViewPDF={handleViewPDF}
-          onVerify={handleVerify}
-        />
+        <Suspense fallback={<DelayedSkeleton><ModalSkeleton /></DelayedSkeleton>}>
+          <AwardsModal
+            item={selectedItem}
+            onClose={handleCloseModal}
+            onBackdropClick={handleBackdropClick}
+            onViewPDF={handleViewPDF}
+            onVerify={handleVerify}
+          />
+        </Suspense>
       )}
     </section>
   );

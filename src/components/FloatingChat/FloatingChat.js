@@ -1,6 +1,9 @@
-import React, { useState, useCallback, useEffect } from 'react';
-import ChatModal from './ChatModal';
+import React, { useState, useCallback, useEffect, lazy, Suspense } from 'react';
+import DelayedSkeleton from '../shared/DelayedSkeleton';
+import { ModalSkeleton } from '../shared/SectionSkeletons';
 import './FloatingChat.css';
+
+const ChatModal = lazy(() => import('./ChatModal'));
 
 const FloatingChat = () => {
   const [showTooltip, setShowTooltip] = useState(false);
@@ -65,7 +68,11 @@ const FloatingChat = () => {
           </svg>
         </button>
       </div>
-      <ChatModal isOpen={modalOpen} onClose={closeModal} />
+      {modalOpen && (
+        <Suspense fallback={<DelayedSkeleton><ModalSkeleton /></DelayedSkeleton>}>
+          <ChatModal isOpen={modalOpen} onClose={closeModal} />
+        </Suspense>
+      )}
     </>
   );
 };

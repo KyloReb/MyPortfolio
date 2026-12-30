@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, lazy, Suspense } from 'react';
 import { socialLinks } from '../../data/socialLinks';
 import { EMAIL, PHONE_DISPLAY, PHONE_HREF } from '../../data/siteConfig';
 import emailjs from 'emailjs-com';
@@ -6,9 +6,12 @@ import { EMAILJS_CONFIG, validateForm } from './constants';
 import { EmailIcon, PhoneIcon, GithubIcon, LinkedInIcon, FacebookIcon } from './Icons';
 import ToastContainer from '../Toast/Toast';
 import { useToast } from '../Toast/useToast';
-import ResumeModal from '../shared/ResumeModal';
+import DelayedSkeleton from '../shared/DelayedSkeleton';
+import { ModalSkeleton } from '../shared/SectionSkeletons';
 import ContactForm from './ContactForm';
 import './Contact.css';
+
+const ResumeModal = lazy(() => import('../shared/ResumeModal'));
 
 const CopyIcon = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -183,7 +186,11 @@ const Contact = () => {
       </div>
 
       <ToastContainer toasts={toasts} onRemove={remove} />
-      <ResumeModal open={showResume} onClose={() => setShowResume(false)} />
+      {showResume && (
+        <Suspense fallback={<DelayedSkeleton><ModalSkeleton /></DelayedSkeleton>}>
+          <ResumeModal open={showResume} onClose={() => setShowResume(false)} />
+        </Suspense>
+      )}
     </section>
   );
 };

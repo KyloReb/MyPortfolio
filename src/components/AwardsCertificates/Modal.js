@@ -1,6 +1,7 @@
 // AwardsModal.js
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useDialog } from '../../hooks/useDialog';
+import SmartImage from '../shared/SmartImage';
 import './Modal.css';
 
 const ISSUER_CODES = {
@@ -77,30 +78,32 @@ const CheckCopyIcon = React.memo(({ className = '' }) => (
 ));
 
 const ModalMedia = ({ item }) => {
-  const [failed, setFailed] = useState(false);
+  const visual = (
+    <div className="modal-award-visual" role="img" aria-label={`${item.title} ${item.type === 'award' ? 'award' : 'certificate'}`}>
+      <span className="award-medallion" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="9" r="5" />
+          <path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7" />
+        </svg>
+      </span>
+      <span className="award-visual-title">{item.title}</span>
+      <span className="award-visual-issuer">{item.issuer}</span>
+    </div>
+  );
 
-  if (item.type === 'award' || !item.image || failed) {
-    return (
-      <div className="modal-award-visual" role="img" aria-label={`${item.title} award`}>
-        <span className="award-medallion" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="9" r="5" />
-            <path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7" />
-          </svg>
-        </span>
-        <span className="award-visual-title">{item.title}</span>
-        <span className="award-visual-issuer">{item.issuer}</span>
-      </div>
-    );
+  if (item.type === 'award' || !item.image) {
+    return visual;
   }
 
   return (
-    <img
+    <SmartImage
       src={item.image}
       alt={`${item.title} certificate preview`}
-      className="modal-image"
-      onError={() => setFailed(true)}
-      loading="lazy"
+      className="modal-image-smart"
+      imgClassName="modal-image"
+      loading="eager"
+      fetchPriority="high"
+      fallback={visual}
     />
   );
 };

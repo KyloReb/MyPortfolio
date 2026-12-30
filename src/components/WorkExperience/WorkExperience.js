@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { experienceData } from '../../data/experienceData';
+import SmartImage from '../shared/SmartImage';
 import './WorkExperience.css';
 
 function parseTimeline(dateStr) {
@@ -75,11 +76,13 @@ const ExperienceCard = ({ experience, index, showYear, defaultExpanded = false }
           >
             <span className="card-title-group">
               {experience.logo && (
-                <img
+                <SmartImage
                   src={experience.logo}
                   alt=""
-                  className="card-company-logo"
+                  className="card-logo-smart"
+                  imgClassName="card-company-logo"
                   loading="lazy"
+                  fallback={<span className="card-logo-fallback" aria-hidden="true" />}
                 />
               )}
               <span className="card-title-text">

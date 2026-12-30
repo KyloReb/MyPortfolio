@@ -33,8 +33,8 @@ test('renders portfolio landmarks and hero heading', async () => {
 
   expect(screen.getByRole('heading', { level: 1, name: /David Rebancos II/i })).toBeInTheDocument();
   expect(screen.getByRole('main')).toBeInTheDocument();
-  expect(screen.getByRole('heading', { level: 2, name: /Technical Skills/i })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /Skip to main content/i })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { level: 2, name: /Technical Skills/i })).toBeInTheDocument();
 
   await waitFor(() => expect(global.fetch).toHaveBeenCalled());
 });

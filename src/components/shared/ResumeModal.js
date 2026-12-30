@@ -1,12 +1,19 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDialog } from '../../hooks/useDialog';
+import Skeleton from './Skeleton';
 import { RESUME_URL, RESUME_DOWNLOAD_NAME } from '../../data/siteConfig';
 import './ResumeModal.css';
 
 const ResumeDialog = ({ onClose }) => {
   const dialogRef = useDialog(true, onClose);
+  const [showSkeleton, setShowSkeleton] = useState(true);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowSkeleton(false), 1800);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <motion.div
@@ -51,11 +58,20 @@ const ResumeDialog = ({ onClose }) => {
             </button>
           </div>
         </div>
-        <iframe
-          src={RESUME_URL}
-          className="resume-modal-iframe"
-          title="David Rebancos II resume"
-        />
+        <div className="resume-modal-iframe-wrap">
+          {showSkeleton && (
+            <div className="resume-iframe-skeleton" aria-hidden="true">
+              <Skeleton className="resume-skeleton-title" />
+              <Skeleton className="resume-skeleton-page" />
+            </div>
+          )}
+          <iframe
+            src={RESUME_URL}
+            className="resume-modal-iframe"
+            title="David Rebancos II resume"
+            onLoad={() => setShowSkeleton(false)}
+          />
+        </div>
       </motion.div>
     </motion.div>
   );

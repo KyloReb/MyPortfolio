@@ -1,32 +1,31 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, lazy, Suspense } from 'react';
 import { projects, projectFilters } from '../../data/projectsData';
-import ProjectModal from './ProjectModal';
 import { GitHubIcon } from './Icons';
 import { resolveImg } from './projectsConstants';
+import SmartImage from '../shared/SmartImage';
+import DelayedSkeleton from '../shared/DelayedSkeleton';
+import { ModalSkeleton } from '../shared/SectionSkeletons';
 import './Projects.css';
 
-const ProjectImage = ({ src, alt, title }) => {
-  const [failed, setFailed] = useState(false);
+const ProjectModal = lazy(() => import('./ProjectModal'));
 
-  if (failed) {
-    return (
-      <div className="project-image-fallback" role="img" aria-label={`${alt} (image coming soon)`}>
-        <span className="project-image-fallback-mark" aria-hidden="true">
-          {title.split(' ').map((word) => word[0]).join('').slice(0, 3)}
-        </span>
-        <span className="project-image-fallback-title">{title}</span>
-        <span className="project-image-fallback-note">Preview coming soon</span>
-      </div>
-    );
-  }
+const ProjectImage = ({ src, alt, title }) => {
+  const fallback = (
+    <div className="project-image-fallback" role="img" aria-label={`${alt} (image coming soon)`}>
+      <span className="project-image-fallback-mark" aria-hidden="true">
+        {title.split(' ').map((word) => word[0]).join('').slice(0, 3)}
+      </span>
+      <span className="project-image-fallback-title">{title}</span>
+      <span className="project-image-fallback-note">Preview coming soon</span>
+    </div>
+  );
 
   return (
-    <img
+    <SmartImage
       src={src}
       alt={alt}
       loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
+      fallback={fallback}
     />
   );
 };
@@ -338,13 +337,15 @@ const Projects = () => {
       </div>
 
       {modalState && (
-        <ProjectModal
-          projects={modalState.projects}
-          currentIndex={modalState.index}
-          onClose={() => setModalState(null)}
-          onNavigate={(idx) => setModalState((prev) => (prev ? { ...prev, index: idx } : prev))}
-          resolveImg={resolveImg}
-        />
+        <Suspense fallback={<DelayedSkeleton><ModalSkeleton /></DelayedSkeleton>}>
+          <ProjectModal
+            projects={modalState.projects}
+            currentIndex={modalState.index}
+            onClose={() => setModalState(null)}
+            onNavigate={(idx) => setModalState((prev) => (prev ? { ...prev, index: idx } : prev))}
+            resolveImg={resolveImg}
+          />
+        </Suspense>
       )}
     </section>
   );

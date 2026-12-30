@@ -1,8 +1,12 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, lazy, Suspense } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useScrollToSection } from '../../hooks/useScrollToSection';
-import ResumeModal from '../shared/ResumeModal';
+import SmartImage from '../shared/SmartImage';
+import DelayedSkeleton from '../shared/DelayedSkeleton';
+import { ModalSkeleton } from '../shared/SectionSkeletons';
 import './Hero.css';
+
+const ResumeModal = lazy(() => import('../shared/ResumeModal'));
 
 /** Curated subset of skills shown as highlight chips */
 const SKILL_HIGHLIGHTS = [
@@ -240,10 +244,13 @@ const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
           <motion.div className="hero-portrait" variants={portraitVariants}>
             <div className="hero-portrait-frame">
               <div className="hero-image-container">
-                <img
+                <SmartImage
                   src={`${process.env.PUBLIC_URL}/assets/images/profile.png`}
                   alt="David Rebancos II"
-                  className="profile-image"
+                  className="hero-profile-smart"
+                  imgClassName="profile-image"
+                  loading="eager"
+                  fetchPriority="high"
                 />
               </div>
             </div>
@@ -265,7 +272,11 @@ const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
       </div>
 
       {/* ---- Resume Modal ---- */}
-      <ResumeModal open={showResume} onClose={() => setShowResume(false)} />
+      {showResume && (
+        <Suspense fallback={<DelayedSkeleton><ModalSkeleton /></DelayedSkeleton>}>
+          <ResumeModal open={showResume} onClose={() => setShowResume(false)} />
+        </Suspense>
+      )}
     </section>
   );
 };

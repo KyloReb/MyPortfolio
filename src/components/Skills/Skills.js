@@ -11,6 +11,7 @@ const SkillIcon = ({ src }) => {
       alt=""
       className="skill-chip-icon"
       loading="lazy"
+      decoding="async"
       onError={() => setFailed(true)}
     />
   );

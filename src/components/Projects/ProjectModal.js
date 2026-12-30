@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, CloseIcon, GitHubIcon } from './Icons';
 import { useDialog } from '../../hooks/useDialog';
+import SmartImage from '../shared/SmartImage';
 import {
   SWIPE_THRESHOLD,
   CONTENT_EASING,
@@ -32,20 +33,21 @@ const contentVariants = {
 };
 
 const ModalImage = ({ src, alt, title }) => {
-  const [failed, setFailed] = useState(false);
-  if (failed) {
-    return (
-      <div className="project-modal-image-fallback" role="img" aria-label={`${alt} (image coming soon)`}>
-        <span className="project-modal-fallback-title">{title}</span>
-        <span className="project-modal-fallback-note">Preview coming soon</span>
-      </div>
-    );
-  }
+  const fallback = (
+    <div className="project-modal-image-fallback" role="img" aria-label={`${alt} (image coming soon)`}>
+      <span className="project-modal-fallback-title">{title}</span>
+      <span className="project-modal-fallback-note">Preview coming soon</span>
+    </div>
+  );
+
   return (
-    <img
+    <SmartImage
       src={src}
       alt={alt}
-      onError={() => setFailed(true)}
+      loading="eager"
+      fetchPriority="high"
+      className="project-modal-smart-image"
+      fallback={fallback}
     />
   );
 };
