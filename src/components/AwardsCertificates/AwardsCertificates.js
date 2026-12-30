@@ -4,10 +4,108 @@ import { awardsCertificates } from '../../data/awardsCertificates';
 import AwardsModal from './Modal';
 import './AwardsCertificates.css';
 
+const FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'certificate', label: 'Certificates' },
+  { id: 'award', label: 'Awards' },
+];
+
+const ISSUER_CODES = {
+  'Cisco Networking Academy': 'CISCO',
+  'Anti-Money Laundering Council of the Philippines': 'AMLC',
+  'Universidad de Manila': 'UDM',
+};
+
+const getIssuerCode = (issuer) => {
+  if (ISSUER_CODES[issuer]) return ISSUER_CODES[issuer];
+  return issuer
+    .split(' ')
+    .filter(Boolean)
+    .map((word) => word[0])
+    .join('')
+    .slice(0, 4)
+    .toUpperCase();
+};
+
+const dateValue = (date) => {
+  const parsed = new Date(date).getTime();
+  return Number.isNaN(parsed) ? 0 : parsed;
+};
+
+const CheckIcon = ({ size = 13 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 6 9 17l-5-5" />
+  </svg>
+);
+
+const AwardIcon = ({ size = 13 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="9" r="5" />
+    <path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7" />
+  </svg>
+);
+
+const ExternalLinkIcon = ({ className = '' }) => (
+  <svg
+    className={`external-link-icon ${className}`}
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    <polyline points="15 3 21 3 21 9" />
+    <line x1="10" y1="14" x2="21" y2="3" />
+  </svg>
+);
+
+const ChevronRight = () => (
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m9 6 6 6-6 6" />
+  </svg>
+);
+
+const AwardVisual = ({ item, variant = 'card' }) => (
+  <div
+    className={`${variant === 'modal' ? 'modal-award-visual' : 'award-visual'}`}
+    role="img"
+    aria-label={`${item.title} award`}
+  >
+    <span className="award-medallion" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="9" r="5" />
+        <path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7" />
+      </svg>
+    </span>
+    <span className="award-visual-title">{item.title}</span>
+    <span className="award-visual-issuer">{item.issuer}</span>
+  </div>
+);
+
+const ItemMedia = ({ item }) => {
+  const [failed, setFailed] = useState(false);
+  if (item.type === 'award' || !item.image || failed) {
+    return <AwardVisual item={item} />;
+  }
+  return (
+    <img
+      src={item.image}
+      alt={`${item.title} certificate preview`}
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
+};
+
 const AwardsCertificates = () => {
   const [selectedItem, setSelectedItem] = useState(null);
+  const [filter, setFilter] = useState('all');
   const [sortBy, setSortBy] = useState('date');
-  const [imageLoaded, setImageLoaded] = useState({});
   const [isInView, setIsInView] = useState(false);
   const sectionRef = useRef(null);
 
@@ -29,31 +127,30 @@ const AwardsCertificates = () => {
     };
   }, []);
 
-  const sortedItems = useMemo(() => {
-    const items = [...awardsCertificates];
-    if (sortBy === 'alphabetical') {
-      return items.sort((a, b) => a.title.localeCompare(b.title));
+  const counts = useMemo(() => ({
+    all: awardsCertificates.length,
+    certificate: awardsCertificates.filter((item) => item.type === 'certificate').length,
+    award: awardsCertificates.filter((item) => item.type === 'award').length,
+  }), []);
+
+  const displayedItems = useMemo(() => {
+    let items = awardsCertificates;
+    if (filter !== 'all') {
+      items = items.filter((item) => item.type === filter);
     }
-    return items.sort((a, b) => new Date(b.date) - new Date(a.date));
-  }, [sortBy]);
+    const sorted = [...items];
+    if (sortBy === 'alphabetical') {
+      sorted.sort((a, b) => a.title.localeCompare(b.title));
+    } else {
+      sorted.sort((a, b) => dateValue(b.date) - dateValue(a.date));
+    }
+    return sorted;
+  }, [filter, sortBy]);
 
-  const handleImageLoad = useCallback((id) => {
-    setImageLoaded(prev => ({ ...prev, [id]: true }));
-  }, []);
-
-  const handleCloseModal = useCallback(() => {
-    setSelectedItem(null);
-  }, []);
+  const handleCloseModal = useCallback(() => setSelectedItem(null), []);
 
   const handleBackdropClick = useCallback((e) => {
     if (e.target === e.currentTarget) setSelectedItem(null);
-  }, []);
-
-  const handleKeyDown = useCallback((e, item) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      setSelectedItem(item);
-    }
   }, []);
 
   const handleViewPDF = useCallback((pdfUrl, e) => {
@@ -69,41 +166,168 @@ const AwardsCertificates = () => {
   return (
     <section id="awards-certificates" className="awards-certificates-section" ref={sectionRef} aria-labelledby="awards-heading">
       <div className="container">
-        <h2 id="awards-heading" className={`section-title ${isInView ? 'animate-in' : ''}`}>Awards &amp; Certificates</h2>
+        <h2 id="awards-heading" className={`section-title ${isInView ? 'animate-in' : ''}`}>
+          Awards &amp; Certificates
+        </h2>
         <p className={`section-subtitle ${isInView ? 'animate-in' : ''}`}>
-          Certifications and recognitions that showcase my expertise and achievements
+          Verified certifications and academic recognitions.
         </p>
 
         <div className={`controls-container ${isInView ? 'animate-in' : ''}`}>
-          <p className="certificates-count">{sortedItems.length} verified credentials</p>
-          <div className="sort-container">
-            <label htmlFor="sort-select" className="sort-label">Sort by:</label>
-            <select
-              id="sort-select"
-              className="sort-select"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-            >
-              <option value="date">Date (Newest)</option>
-              <option value="alphabetical">Alphabetical</option>
-            </select>
+          <div className="filter-container" role="group" aria-label="Filter credentials">
+            {FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className={`filter-btn ${filter === f.id ? 'active' : ''}`}
+                onClick={() => setFilter(f.id)}
+                aria-pressed={filter === f.id}
+              >
+                <span>{f.label}</span>
+                <span className="filter-count">{counts[f.id]}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="awards-controls-right">
+            <p className="certificates-count" aria-live="polite">
+              Showing {displayedItems.length} of {awardsCertificates.length}
+            </p>
+            <div className="sort-container">
+              <label htmlFor="sort-select" className="sort-label">Sort</label>
+              <select
+                id="sort-select"
+                className="sort-select"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+              >
+                <option value="date">Date (Newest)</option>
+                <option value="alphabetical">Alphabetical</option>
+              </select>
+            </div>
           </div>
         </div>
 
         <div className={`items-grid ${isInView ? 'animate-in' : ''}`}>
-          {sortedItems.map((item, index) => (
-            <ItemCard
-              key={item.id}
-              item={item}
-              index={index}
-              onItemClick={setSelectedItem}
-              onKeyDown={handleKeyDown}
-              imageLoaded={imageLoaded[item.id]}
-              onImageLoad={handleImageLoad}
-              isInView={isInView}
-            />
-          ))}
+          {displayedItems.map((item, index) => {
+            const isAward = item.type === 'award';
+            const issuerCode = getIssuerCode(item.issuer);
+            const extraTags = Math.max(0, item.tags.length - 3);
+
+            return (
+              <article
+                key={item.id}
+                className={`item-card ${isAward ? 'item-card--award' : 'item-card--certificate'}`}
+                style={{ animationDelay: `${index * 0.035}s` }}
+              >
+                <div className="item-media-container">
+                  <button
+                    type="button"
+                    className="item-media-button"
+                    onClick={() => setSelectedItem(item)}
+                    aria-label={`View details for ${item.title}`}
+                  >
+                    <ItemMedia item={item} />
+                  </button>
+
+                  {!isAward && (
+                    <span className="item-status-badge item-status-badge--verified">
+                      <CheckIcon />
+                      <span className="status-badge-label">Verified</span>
+                    </span>
+                  )}
+
+                  {isAward && (
+                    <span className="item-status-badge item-status-badge--award">
+                      <AwardIcon />
+                      <span className="status-badge-label">Award</span>
+                    </span>
+                  )}
+                </div>
+
+                <div className="item-content">
+                  <div className="item-issuer-row">
+                    <span className="issuer-code">{issuerCode}</span>
+                    <span className="item-issuer">{item.issuer}</span>
+                  </div>
+
+                  <h3 className="item-title">
+                    <button
+                      type="button"
+                      className="item-title-button"
+                      onClick={() => setSelectedItem(item)}
+                    >
+                      {item.title}
+                    </button>
+                  </h3>
+
+                  <p className="item-date">{item.date}</p>
+
+                  <div className="item-tags">
+                    {item.tags.slice(0, 3).map((tag) => (
+                      <span key={tag} className="item-tag">{tag}</span>
+                    ))}
+                    {extraTags > 0 && (
+                      <span className="item-tag item-tag-more">+{extraTags}</span>
+                    )}
+                  </div>
+
+                  <div className="item-card-actions">
+                    {item.verifyUrl && (
+                      <a
+                        className="item-action"
+                        href={item.verifyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Verify ${item.title}`}
+                      >
+                        Verify
+                        <ExternalLinkIcon />
+                      </a>
+                    )}
+                    {item.pdf && (
+                      <a
+                        className="item-action"
+                        href={item.pdf}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`View ${item.title} PDF`}
+                      >
+                        PDF
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      className="item-details-btn"
+                      onClick={() => setSelectedItem(item)}
+                    >
+                      Details
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  className="item-mobile-details"
+                  onClick={() => setSelectedItem(item)}
+                  aria-label={`View details for ${item.title}`}
+                >
+                  <ChevronRight />
+                </button>
+              </article>
+            );
+          })}
         </div>
+
+        {displayedItems.length === 0 && (
+          <div className="empty-state">
+            <p>No {filter === 'award' ? 'awards' : 'certificates'} found.</p>
+            <button type="button" className="clear-filter-btn" onClick={() => setFilter('all')}>
+              Show all credentials
+            </button>
+          </div>
+        )}
       </div>
 
       {selectedItem && (
@@ -113,88 +337,10 @@ const AwardsCertificates = () => {
           onBackdropClick={handleBackdropClick}
           onViewPDF={handleViewPDF}
           onVerify={handleVerify}
-          imageLoaded={imageLoaded[selectedItem.id]}
-          onImageLoad={handleImageLoad}
         />
       )}
     </section>
   );
 };
-
-const ImageComponent = React.memo(({ item, isModal = false, imageLoaded, onImageLoad }) => (
-  <div className={`image-wrapper ${isModal ? 'modal-image-wrapper' : 'card-image-wrapper'}`}>
-    {!imageLoaded && (
-      <div className="image-skeleton" aria-hidden="true">
-        <div className="skeleton-shimmer" />
-      </div>
-    )}
-    <img
-      src={item.image}
-      alt={item.title}
-      className={`item-image ${isModal ? 'modal-image' : 'card-image'} ${imageLoaded ? 'image-loaded' : 'image-loading'}`}
-      onLoad={() => onImageLoad(item.id)}
-      loading="lazy"
-    />
-  </div>
-));
-
-const ExternalLinkIcon = React.memo(({ className = '' }) => (
-  <svg
-    className={`external-link-icon ${className}`}
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    aria-hidden="true"
-  >
-    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-    <polyline points="15 3 21 3 21 9" />
-    <line x1="10" y1="14" x2="21" y2="3" />
-  </svg>
-));
-
-const ItemCard = React.memo(({ item, onItemClick, onKeyDown, imageLoaded, onImageLoad, isInView, index }) => {
-  const handleClick = () => onItemClick(item);
-  const handleKeyPress = (e) => onKeyDown(e, item);
-
-  return (
-    <div
-      className={`item-card ${isInView ? 'animate-in' : ''}`}
-      style={{ animationDelay: `${index * 0.04}s` }}
-      onClick={handleClick}
-      onKeyDown={handleKeyPress}
-      role="button"
-      tabIndex={0}
-      aria-label={`View credential details for ${item.title}`}
-    >
-      <div className="item-media-container">
-        <ImageComponent
-          item={item}
-          imageLoaded={imageLoaded}
-          onImageLoad={onImageLoad}
-        />
-        <div className="item-type-badge">
-          <span className="badge-text">{item.type === 'award' ? 'Award' : 'Certificate'}</span>
-        </div>
-      </div>
-
-      <div className="item-content">
-        <div className="item-title-container">
-          <h3 className="item-title">{item.title}</h3>
-          {item.verifyUrl && <ExternalLinkIcon className="item-title-icon" />}
-        </div>
-        <p className="item-issuer">{item.issuer}</p>
-        <p className="item-date">{item.date}</p>
-        <div className="item-tags">
-          {item.tags.slice(0, 4).map((tag) => (
-            <span key={tag} className="item-tag">{tag}</span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-});
 
 export default React.memo(AwardsCertificates);

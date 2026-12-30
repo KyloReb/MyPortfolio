@@ -511,3 +511,81 @@
         border: 2px solid;
     }
 }
+
+/* Verified credential modal polish */
+
+.modal-backdrop {
+    z-index: 10050;
+}
+
+.modal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-color);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    align-self: flex-start;
+}
+
+.modal-badge--verified {
+    background: color-mix(in srgb, var(--secondary-color) 12%, var(--card-bg));
+    border-color: color-mix(in srgb, var(--secondary-color) 30%, transparent);
+    color: var(--secondary-text);
+}
+
+.modal-badge--award {
+    background: color-mix(in srgb, var(--primary-color) 12%, var(--card-bg));
+    border-color: color-mix(in srgb, var(--primary-color) 30%, transparent);
+    color: var(--primary-text);
+}
+
+.modal-issuer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.modal-issuer-code {
+    display: inline-flex;
+    padding: 0.12rem 0.38rem;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--primary-color) 10%, var(--card-bg));
+    color: var(--primary-text);
+    border: 1px solid color-mix(in srgb, var(--primary-color) 20%, transparent);
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+.modal-image-wrapper {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.modal-image {
+    padding: 0.35rem;
+    background: #f7f2ec;
+    border-radius: 10px;
+}
+
+.modal-image-wrapper .modal-award-visual {
+    min-height: 220px;
+    border-radius: 12px;
+}
+
+.verification-note {
+    background: color-mix(in srgb, var(--secondary-color) 10%, var(--card-bg));
+    border-color: color-mix(in srgb, var(--secondary-color) 26%, transparent);
+}
+
+.verification-note p {
+    color: var(--text-color);
+}

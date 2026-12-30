@@ -116,5 +116,47 @@ export const awardsCertificates = [
     credentialId: "3czjfaquis",
     description: "Certification covering AMLC registration requirements and reporting obligations for covered institutions, including transaction reporting, suspicious transaction reporting, and compliance procedures.",
     tags: ["AML", "Reporting", "Compliance", "Registration", "Financial Regulation", "Transaction Monitoring"]
+  },
+  {
+    id: 9,
+    title: "Cum Laude",
+    issuer: "Universidad de Manila",
+    date: "August 2024",
+    expirationDate: null,
+    type: "award",
+    image: null,
+    pdf: null,
+    verifyUrl: null,
+    credentialId: null,
+    description: "Graduated Cum Laude from the Bachelor of Science in Information Technology program with a GPA of 3.50.",
+    tags: ["Cum Laude", "GPA 3.50", "Academic Honors"]
+  },
+  {
+    id: 10,
+    title: "Dean's Lister",
+    issuer: "Universidad de Manila",
+    date: "December 2022",
+    expirationDate: null,
+    type: "award",
+    image: null,
+    pdf: null,
+    verifyUrl: null,
+    credentialId: null,
+    description: "Recognized as a Dean's Lister at Universidad de Manila for academic performance.",
+    tags: ["Dean's Lister", "Academic Honors"]
+  },
+  {
+    id: 11,
+    title: "Tagisan ng Talino — Champion",
+    issuer: "Universidad de Manila",
+    date: "Date not specified",
+    expirationDate: null,
+    type: "award",
+    image: null,
+    pdf: null,
+    verifyUrl: null,
+    credentialId: null,
+    description: "Champion in Tagisan ng Talino, representing Universidad de Manila.",
+    tags: ["Champion", "Tagisan ng Talino"]
   }
 ];

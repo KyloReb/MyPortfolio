@@ -3,6 +3,23 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useDialog } from '../../hooks/useDialog';
 import './Modal.css';
 
+const ISSUER_CODES = {
+  'Cisco Networking Academy': 'CISCO',
+  'Anti-Money Laundering Council of the Philippines': 'AMLC',
+  'Universidad de Manila': 'UDM',
+};
+
+const getIssuerCode = (issuer = '') => {
+  if (ISSUER_CODES[issuer]) return ISSUER_CODES[issuer];
+  return issuer
+    .split(' ')
+    .filter(Boolean)
+    .map((word) => word[0])
+    .join('')
+    .slice(0, 4)
+    .toUpperCase();
+};
+
 const ExternalLinkIcon = React.memo(({ className = '' }) => (
   <svg
     className={`external-link-icon ${className}`}
@@ -12,6 +29,8 @@ const ExternalLinkIcon = React.memo(({ className = '' }) => (
     fill="none"
     stroke="currentColor"
     strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
     aria-hidden="true"
   >
     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
@@ -19,6 +38,12 @@ const ExternalLinkIcon = React.memo(({ className = '' }) => (
     <line x1="10" y1="14" x2="21" y2="3" />
   </svg>
 ));
+
+const CheckIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 6 9 17l-5-5" />
+  </svg>
+);
 
 const CopyIcon = React.memo(({ className = '' }) => (
   <svg
@@ -36,7 +61,7 @@ const CopyIcon = React.memo(({ className = '' }) => (
   </svg>
 ));
 
-const CheckIcon = React.memo(({ className = '' }) => (
+const CheckCopyIcon = React.memo(({ className = '' }) => (
   <svg
     className={`copy-icon ${className}`}
     width="16"
@@ -51,22 +76,34 @@ const CheckIcon = React.memo(({ className = '' }) => (
   </svg>
 ));
 
-const ModalImageComponent = React.memo(({ item, imageLoaded, onImageLoad }) => (
-  <div className="modal-image-wrapper">
-    {!imageLoaded && (
-      <div className="image-skeleton" aria-hidden="true">
-        <div className="skeleton-shimmer" />
+const ModalMedia = ({ item }) => {
+  const [failed, setFailed] = useState(false);
+
+  if (item.type === 'award' || !item.image || failed) {
+    return (
+      <div className="modal-award-visual" role="img" aria-label={`${item.title} award`}>
+        <span className="award-medallion" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="9" r="5" />
+            <path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7" />
+          </svg>
+        </span>
+        <span className="award-visual-title">{item.title}</span>
+        <span className="award-visual-issuer">{item.issuer}</span>
       </div>
-    )}
+    );
+  }
+
+  return (
     <img
       src={item.image}
       alt={`${item.title} certificate preview`}
-      className={`modal-image ${imageLoaded ? 'image-loaded' : 'image-loading'}`}
-      onLoad={() => onImageLoad(item.id)}
+      className="modal-image"
+      onError={() => setFailed(true)}
       loading="lazy"
     />
-  </div>
-));
+  );
+};
 
 const CredentialIdComponent = React.memo(({ credentialId }) => {
   const [copied, setCopied] = useState(false);
@@ -105,7 +142,7 @@ const CredentialIdComponent = React.memo(({ credentialId }) => {
         aria-label={copied ? 'Credential ID copied' : 'Copy credential ID'}
         title={copied ? 'Copied!' : 'Copy to clipboard'}
       >
-        {copied ? <CheckIcon /> : <CopyIcon />}
+        {copied ? <CheckCopyIcon /> : <CopyIcon />}
       </button>
       {copied && (
         <div className="copy-notification" role="status" aria-live="polite">
@@ -122,12 +159,13 @@ const AwardsModal = React.memo(({
   onBackdropClick,
   onViewPDF,
   onVerify,
-  imageLoaded,
-  onImageLoad
 }) => {
   const dialogRef = useDialog(Boolean(item), onClose);
 
   if (!item) return null;
+
+  const isAward = item.type === 'award';
+  const issuerCode = getIssuerCode(item.issuer);
 
   return (
     <div
@@ -154,17 +192,15 @@ const AwardsModal = React.memo(({
         <div className="modal-body">
           <div className="modal-media-container">
             <div className="modal-media-section">
-              <ModalImageComponent
-                item={item}
-                imageLoaded={imageLoaded}
-                onImageLoad={onImageLoad}
-              />
+              <div className="modal-image-wrapper">
+                <ModalMedia item={item} />
+              </div>
             </div>
 
             {item.verifyUrl && (
               <div className="verification-note">
                 <p>
-                  <strong>Verification:</strong> This {item.type} can be verified online through the issuer's official platform.
+                  <strong>Verification:</strong> This credential can be verified online through the issuer&apos;s official platform.
                 </p>
               </div>
             )}
@@ -172,8 +208,8 @@ const AwardsModal = React.memo(({
 
           <div className="modal-details">
             <div className="modal-header">
-              <div className="modal-badge">
-                {item.type === 'award' ? 'Award' : 'Certificate'}
+              <div className={`modal-badge ${isAward ? 'modal-badge--award' : 'modal-badge--verified'}`}>
+                {isAward ? 'Award' : (<><CheckIcon /> Verified</>)}
               </div>
               <div className="modal-title-container">
                 <h3 id="award-modal-title" className="modal-title">
@@ -187,14 +223,17 @@ const AwardsModal = React.memo(({
 
             <div className="modal-meta">
               <p className="modal-issuer">
-                <strong>Issuer:</strong> {item.issuer}
+                <span className="modal-issuer-code">{issuerCode}</span>
+                <span><strong>Issuer:</strong> {item.issuer}</span>
               </p>
               <p className="modal-date">
                 <strong>Date:</strong> {item.date}
               </p>
-              <p className="modal-expiration">
-                <strong>Expiration:</strong> {item.expirationDate}
-              </p>
+              {item.expirationDate && (
+                <p className="modal-expiration">
+                  <strong>Expiration:</strong> {item.expirationDate}
+                </p>
+              )}
               {item.credentialId && (
                 <div className="modal-credential-row">
                   <strong>Credential ID:</strong>
