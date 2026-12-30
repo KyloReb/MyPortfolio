@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { motion, useInView, AnimatePresence } from 'framer-motion';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { experienceData } from '../../data/experienceData';
 import './WorkExperience.css';
 
@@ -22,8 +22,7 @@ function parseTimeline(dateStr) {
       const years = Math.floor(months / 12);
       const rem = months % 12;
       duration = rem > 0 ? `${years}yr ${rem}mo` : `${years}yr`;
-      if (years > 1 && rem === 0) duration = `${years}yrs`;
-    } else {
+    } else if (months > 0) {
       duration = `${months}mo${months !== 1 ? 's' : ''}`;
     }
   }
@@ -38,22 +37,18 @@ const MonthBadge = ({ start, end }) => (
   <span className="month-badge">{start} – {end}</span>
 );
 
-const ExperienceCard = ({ experience, index, showYear }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-80px' });
-  const [isExpanded, setIsExpanded] = useState(false);
+const ExperienceCard = ({ experience, index, showYear, defaultExpanded = false }) => {
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+  const isCurrent = experience.date.includes('Present');
   const { startYear, endDisplay, startShort, endShort, duration } = parseTimeline(experience.date);
+  const detailsId = `experience-details-${experience.id}`;
+  const responsibilities = experience.responsibilities || [];
+  const projectHighlights = experience.projectHighlights || [];
 
   const toggleExpand = () => setIsExpanded(prev => !prev);
 
   return (
-    <motion.div
-      ref={ref}
-      className="timeline-entry"
-      initial={{ opacity: 0, y: 60 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 60 }}
-      transition={{ duration: 0.5, delay: index * 0.15, ease: [0.22, 0.61, 0.36, 1] }}
-    >
+    <article className={`timeline-entry ${isCurrent ? 'timeline-entry--current' : 'timeline-entry--secondary'}`}>
       {showYear ? (
         <div className="entry-year-block">
           <span className="entry-year">{startYear}</span>
@@ -61,83 +56,135 @@ const ExperienceCard = ({ experience, index, showYear }) => {
           {duration && <span className="entry-duration">{duration}</span>}
         </div>
       ) : (
-        <div className="entry-year-block entry-year-block--empty" />
+        <div className="entry-year-block entry-year-block--empty" aria-hidden="true" />
       )}
 
-      <div className="entry-connector">
-        <div className="connector-dot" />
+      <div className="entry-connector" aria-hidden="true">
+        <div className={`connector-dot ${isCurrent ? 'connector-dot--current' : ''}`} />
         <div className="connector-line" />
       </div>
 
-      <div className="entry-card">
-        <div className="card-accent-bar" />
-
-        <div className="card-main" onClick={toggleExpand}>
-          <div className="card-title-row">
-            <div className="card-title-group">
+      <div className={`entry-card ${isCurrent ? 'entry-card--current' : ''}`}>
+        <div className="card-main">
+          <button
+            type="button"
+            className="card-toggle-button"
+            onClick={toggleExpand}
+            aria-expanded={isExpanded}
+            aria-controls={detailsId}
+          >
+            <span className="card-title-group">
               {experience.logo && (
                 <img
                   src={experience.logo}
-                  alt={`${experience.company} logo`}
+                  alt=""
                   className="card-company-logo"
+                  loading="lazy"
                 />
               )}
-              <div>
-                <h3 className="card-role">{experience.role}</h3>
-                <h4 className="card-company">{experience.company}</h4>
-              </div>
-            </div>
-            <span className={`card-toggle ${isExpanded ? 'open' : ''}`}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                <path d="M6 9l6 6 6-6" />
-              </svg>
+              <span className="card-title-text">
+                <span className="card-role-line">
+                  <span className="card-role">{experience.role}</span>
+                  {isCurrent && <span className="card-current-badge">Current</span>}
+                </span>
+                <span className="card-company">{experience.company}</span>
+                <span className={`card-date-inline ${isCurrent ? 'card-date-inline--current' : ''}`}>
+                  {experience.date}
+                </span>
+              </span>
             </span>
-          </div>
+            <span className="card-toggle-meta">
+              <span className="card-toggle-label">
+                {isExpanded ? 'Hide details' : 'Details'}
+              </span>
+              <span className={`card-toggle ${isExpanded ? 'open' : ''}`} aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </span>
+            </span>
+          </button>
 
           <div className="card-tags">
-            {experience.technologies.map((tech, i) => (
-              <span key={i} className="card-tag">{tech}</span>
+            {experience.technologies.map((tech) => (
+              <span key={tech} className="card-tag">{tech}</span>
             ))}
           </div>
 
           <AnimatePresence initial={false}>
             {isExpanded && (
               <motion.div
+                id={detailsId}
                 className="card-details"
                 key="details"
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.35, ease: [0.22, 0.61, 0.36, 1] }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               >
-                <p className="card-description">{experience.description}</p>
+                {(responsibilities.length > 0 || projectHighlights.length > 0) ? (
+                  <div className="card-detail-groups">
+                    {responsibilities.length > 0 && (
+                      <div className="card-detail-group">
+                        <h4 className="card-detail-heading">Core responsibilities</h4>
+                        <ul className="card-responsibilities">
+                          {responsibilities.map((item, idx) => (
+                            <li key={`${experience.id}-responsibility-${idx}`}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {projectHighlights.length > 0 && (
+                      <div className="card-detail-group">
+                        <h4 className="card-detail-heading">Key project contributions</h4>
+                        <ul className="card-projects">
+                          {projectHighlights.map((item) => (
+                            <li key={`${experience.id}-${item.project}`} className="card-project-item">
+                              <div className="card-project-head">
+                                <span className="card-project-name">{item.project}</span>
+                                {item.tech && <span className="card-project-tech">{item.tech}</span>}
+                              </div>
+                              <p>{item.text}</p>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p className="card-description">{experience.description}</p>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
         </div>
       </div>
-    </motion.div>
+    </article>
   );
 };
 
-const WorkExperience = () => {
-  const yearGroups = {};
-  experienceData.forEach((exp, idx) => {
+const getFirstInYear = (list) => {
+  const seen = new Set();
+  const firstIndices = new Set();
+  list.forEach((exp, idx) => {
     const year = exp.date.match(/\d{4}/)?.[0] || 'unknown';
-    if (!yearGroups[year]) yearGroups[year] = [];
-    yearGroups[year].push(idx);
+    if (!seen.has(year)) {
+      seen.add(year);
+      firstIndices.add(idx);
+    }
   });
+  return firstIndices;
+};
 
-  const firstInYear = new Set();
-  Object.values(yearGroups).forEach(group => {
-    if (group.length > 0) firstInYear.add(group[0]);
-  });
+const WorkExperience = () => {
+  const firstInYear = getFirstInYear(experienceData);
 
   return (
-    <section id="experience" className="experience-section">
+    <section id="experience" className="experience-section" aria-labelledby="experience-heading">
       <div className="experience-container">
-        <h2 className="experience-section-title">Work Experience</h2>
-        <div className="timeline-track" />
+        <h2 id="experience-heading" className="experience-section-title">Work Experience</h2>
+        <div className="timeline-track" aria-hidden="true" />
         <div className="timeline-entries">
           {experienceData.map((experience, index) => (
             <ExperienceCard
@@ -145,6 +192,7 @@ const WorkExperience = () => {
               experience={experience}
               index={index}
               showYear={firstInYear.has(index)}
+              defaultExpanded={experience.date.includes('Present')}
             />
           ))}
         </div>

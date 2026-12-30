@@ -7,6 +7,27 @@ export const experienceData = [
         role: "Digital Network Associate",
         date: "Jul 2024 – Present",
         description: "Developing and maintaining business intelligence and CRM web applications using ASP.NET MVC/Core and Web API, integrating interactive dashboards and automated email notifications. Performing NOC duties ensuring 24/7 system uptime for ATM, POS, and EMV networks, and generating daily performance reports for internal analytics.",
+        responsibilities: [
+            "Developed and maintained BI and CRM web applications using ASP.NET MVC/Core and Web API, with interactive dashboards and automated email notifications.",
+            "Performed NOC duties ensuring 24/7 uptime for ATM, POS, and EMV networks, and generated and published daily performance reports for internal analytics."
+        ],
+        projectHighlights: [
+            {
+                project: "NLK FTP Reports",
+                tech: "Blazor Server · C# · SQLite",
+                text: "Searches 19,000+ line financial transaction reports inside encrypted archives with UI virtualization, caching, IMAP email intake, and Google Sheets export."
+            },
+            {
+                project: "Finance Management Console (FMC)",
+                tech: "Blazor · .NET · REST API",
+                text: "Centralizes multi-branch financial operations with e-money accounts, payroll processing, wallet management, role-based dashboards, and API-driven email notifications."
+            },
+            {
+                project: "Report Generator (ReportGen)",
+                tech: "WinForms · SQL Server · Crystal Reports",
+                text: "Three-layer QR, POS, and ATM transaction reporting app with a Push Model pipeline, BCrypt auth with legacy migration, RBAC, structured logging, and NUnit/Moq tests."
+            }
+        ],
         technologies: ["ASP.NET MVC", ".NET Core", "Web API", "Business Intelligence", "CRM", "NOC"],
         logo: `${BASE_URL}/assets/images/nlkLogo.png`
     },

@@ -1,19 +1,30 @@
 /*
- * Navbar.css — Desktop pill nav + mobile hamburger menu
+ * Navbar.css — Fixed pill nav + mobile menu sheet
  */
 
-/* ==========================================================================
-   Base
-   ========================================================================== */
+.site-header {
+  position: relative;
+  z-index: 1000;
+}
 
 .navbar {
-  position: absolute;
-  top: 20px;
+  position: fixed;
+  top: 14px;
   left: 0;
   right: 0;
   z-index: 1000;
   display: flex;
   padding: 0 20px;
+  pointer-events: none;
+  transition: top 0.25s ease;
+}
+
+.navbar.is-scrolled {
+  top: 8px;
+}
+
+.navbar > * {
+  pointer-events: auto;
 }
 
 /* ==========================================================================
@@ -23,144 +34,349 @@
 .pill-nav {
   display: flex;
   background: var(--nav-bg-light);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-radius: 50px;
-  padding: 8px;
+  padding: 5px;
   box-shadow: 0 4px 20px var(--shadow-color);
   border: 1px solid var(--border-color);
   margin: 0 auto;
+  max-width: calc(100vw - 120px);
+  transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, padding 0.25s ease;
 }
 
 .dark-mode .pill-nav {
   background: var(--nav-bg-dark);
 }
 
+.navbar.is-scrolled .pill-nav {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: color-mix(in srgb, var(--primary-color) 16%, var(--border-color));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+}
+
+.dark-mode .navbar.is-scrolled .pill-nav {
+  background: rgba(18, 18, 18, 0.95);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
 .nav-pill {
-  background: none;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
   border: none;
-  padding: 12px 24px;
+  min-height: 44px;
+  padding: 10px 18px;
   border-radius: 25px;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 600;
   color: var(--text-color);
   cursor: pointer;
-  transition: all 0.3s ease;
-  margin: 0 2px;
+  transition: background 0.2s ease, color 0.2s ease, padding 0.22s ease, font-size 0.22s ease;
+  margin: 0 1px;
+  white-space: nowrap;
 }
 
-.nav-pill:hover {
+.nav-pill:hover:not(.active) {
+  background: color-mix(in srgb, var(--primary-color) 10%, transparent);
+  color: var(--text-color);
+}
+
+.nav-pill.active {
+  color: #fff;
+  background: transparent;
+}
+
+.navbar.is-scrolled .nav-pill {
+  padding: 8px 15px;
+  font-size: 0.88rem;
+}
+
+.nav-pill-label {
+  position: relative;
+  z-index: 1;
+}
+
+.nav-active-pill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 25px;
   background: var(--primary-color);
-  color: white;
-  transform: translateY(-2px);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary-color) 28%, transparent);
+}
+
+.nav-pill:focus-visible,
+.menu-button:focus-visible,
+.mobile-nav-item:focus-visible,
+.mobile-quick-links a:focus-visible {
+  outline: 2px solid var(--primary-text, var(--primary-color));
+  outline-offset: 2px;
+}
+
+@media (max-width: 1024px) {
+  .navbar {
+    padding: 0 14px;
+  }
+
+  .pill-nav {
+    padding: 4px;
+  }
+
+  .nav-pill {
+    padding: 9px 13px;
+    font-size: 0.86rem;
+  }
+
+  .navbar.is-scrolled .nav-pill {
+    padding: 8px 12px;
+    font-size: 0.84rem;
+  }
 }
 
 /* ==========================================================================
-   Mobile — hamburger menu (left-aligned)
+   Mobile — pill menu button + dropdown sheet
    ========================================================================== */
+
+.mobile-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: backdropFade 0.2s ease;
+  pointer-events: auto;
+}
 
 .mobile-nav {
   position: relative;
+  z-index: 2;
 }
 
 .menu-button {
-  background: var(--nav-bg-light);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  width: 50px;
-  height: 50px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  display: inline-flex;
   align-items: center;
-  cursor: pointer;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
   padding: 0;
-  transition: all 0.3s ease;
+  border-radius: 50%;
+  background: var(--nav-bg-light);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+  box-shadow: 0 4px 16px var(--shadow-color);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .dark-mode .menu-button {
   background: var(--nav-bg-dark);
 }
 
-.menu-button span {
+.menu-button.open {
+  background: var(--primary-color);
+  color: #fff;
+  border-color: var(--primary-color);
+}
+
+.menu-icon {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 18px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.menu-icon span {
   display: block;
-  width: 24px;
+  width: 18px;
   height: 2px;
-  background: var(--text-color);
-  margin: 3px 0;
-  transition: all 0.3s ease;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.22s ease, opacity 0.18s ease;
   transform-origin: center;
 }
 
-/* Hamburger → X animation */
-.menu-button.open span:nth-child(1) {
-  transform: rotate(45deg) translate(6px, 6px);
+.menu-button.open .menu-icon span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
 }
 
-.menu-button.open span:nth-child(2) {
+.menu-button.open .menu-icon span:nth-child(2) {
   opacity: 0;
 }
 
-.menu-button.open span:nth-child(3) {
-  transform: rotate(-45deg) translate(6px, -6px);
+.menu-button.open .menu-icon span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
 }
 
 .mobile-menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin-top: 10px;
-  background: var(--nav-bg-light);
-  backdrop-filter: blur(15px);
-  border-radius: 16px;
-  padding: 16px;
-  box-shadow: 0 8px 30px var(--shadow-color);
+  position: fixed;
+  top: 68px;
+  left: 12px;
+  right: 12px;
+  z-index: 3;
+  margin-top: 0;
+  padding: 10px;
+  border-radius: 18px;
   border: 1px solid var(--border-color);
-  min-width: 150px;
-  animation: slideDown 0.3s ease;
+  background: var(--nav-bg-light);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+  max-height: calc(100vh - 84px);
+  overflow-y: auto;
+  animation: navSlideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dark-mode .mobile-menu {
   background: var(--nav-bg-dark);
 }
 
+.mobile-menu-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .mobile-nav-item {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   width: 100%;
-  background: none;
+  min-height: 52px;
+  padding: 10px 12px;
   border: none;
-  padding: 12px 16px;
-  text-align: left;
+  border-radius: 12px;
+  background: transparent;
   color: var(--text-color);
   font-size: 1rem;
   font-weight: 600;
+  text-align: left;
   cursor: pointer;
-  border-radius: 8px;
-  transition: all 0.2s ease;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
-.mobile-nav-item:hover {
+.mobile-nav-item:hover,
+.mobile-nav-item:focus-visible {
+  background: color-mix(in srgb, var(--primary-color) 10%, transparent);
+}
+
+.mobile-nav-item.active {
   background: var(--primary-color);
-  color: white;
+  color: #fff;
 }
 
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-10px); }
-  to   { opacity: 1; transform: translateY(0); }
+.mobile-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary-color) 10%, transparent);
+  color: var(--primary-text);
+  flex-shrink: 0;
 }
 
-/* ==========================================================================
-   Responsive: Small Mobile (480px-)
-   ========================================================================== */
+.mobile-nav-item.active .mobile-nav-icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.mobile-nav-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.mobile-nav-chevron {
+  display: inline-flex;
+  opacity: 0.45;
+}
+
+.mobile-nav-item.active .mobile-nav-chevron {
+  opacity: 0.9;
+}
+
+.mobile-menu-footer {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mobile-quick-links {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.mobile-quick-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+  background: transparent;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.mobile-quick-links a:hover {
+  background: var(--primary-color);
+  color: #fff;
+  border-color: var(--primary-color);
+}
+
+@keyframes navSlideDown {
+  from { opacity: 0; transform: translateY(-8px) scale(0.99); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes backdropFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
 
 @media (max-width: 480px) {
   .navbar {
-    padding: 0 15px;
-    top: 15px;
+    padding: 0 14px;
+    top: 10px;
   }
+}
 
-  .menu-button {
-    width: 45px;
-    height: 45px;
+@media (max-width: 360px) {
+  .pill-nav {
+    max-width: calc(100vw - 24px);
+  }
+  .nav-pill {
+    padding: 10px 12px;
+    font-size: 0.82rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu,
+  .mobile-menu-backdrop,
+  .menu-icon span,
+  .menu-button,
+  .navbar,
+  .pill-nav,
+  .nav-pill,
+  .nav-active-pill,
+  .mobile-nav-item,
+  .mobile-quick-links a {
+    animation: none !important;
+    transition: none !important;
   }
 }

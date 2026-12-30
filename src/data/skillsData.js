@@ -1,77 +1,81 @@
+const PRIMARY = 'var(--primary-color)';
+const SECONDARY = 'var(--secondary-color)';
+const DEVICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons';
+
 export const skillCategories = [
   {
     id: 'frontend',
     label: 'Frontend',
-    color: '#6366f1',
+    color: PRIMARY,
     skills: [
-      { name: 'JavaScript', level: 90, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg' },
-      { name: 'React.js', level: 85, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg' },
-      { name: 'HTML/CSS', level: 95, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg' },
-      { name: 'Flutter', level: 80, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flutter/flutter-original.svg' },
+      { name: 'JavaScript', icon: `${DEVICON}/javascript/javascript-original.svg` },
+      { name: 'React.js', icon: `${DEVICON}/react/react-original.svg` },
+      { name: 'HTML/CSS', icon: `${DEVICON}/html5/html5-original.svg` },
+      { name: 'Flutter', icon: `${DEVICON}/flutter/flutter-original.svg` },
     ]
   },
   {
     id: 'backend',
     label: 'Backend',
-    color: '#06b6d4',
+    color: SECONDARY,
     skills: [
-      { name: 'Node.js', level: 75, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg' },
-      { name: 'Python', level: 80, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg' },
-      { name: 'Java', level: 95, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg' },
-      { name: 'Django', level: 85, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/django/django-plain.svg' },
-      { name: 'PHP', level: 70, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg' },
+      { name: 'Node.js', icon: `${DEVICON}/nodejs/nodejs-original.svg` },
+      { name: 'Python', icon: `${DEVICON}/python/python-original.svg` },
+      { name: 'Java', icon: `${DEVICON}/java/java-original.svg` },
+      { name: 'Django', icon: `${DEVICON}/django/django-plain.svg` },
+      { name: 'PHP', icon: `${DEVICON}/php/php-original.svg` },
     ]
   },
   {
     id: 'dotnet',
     label: '.NET',
-    color: '#8b5cf6',
+    color: PRIMARY,
     skills: [
-      { name: 'C#', level: 90, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg' },
-      { name: 'ASP.NET', level: 75, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dot-net/dot-net-original.svg' },
-      { name: 'ASP.NET MVC', level: 80, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dotnetcore/dotnetcore-original.svg' },
-      { name: 'ASP.NET WEB API', level: 70, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dotnetcore/dotnetcore-original.svg' },
-      { name: 'Windows Form', level: 70, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/windows8/windows8-original.svg' },
-      { name: 'Crystal Report', level: 70, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/crystal/crystal-original.svg' },
+      { name: 'C#', icon: `${DEVICON}/csharp/csharp-original.svg` },
+      { name: 'ASP.NET', icon: `${DEVICON}/dot-net/dot-net-original.svg` },
+      { name: 'ASP.NET MVC', icon: `${DEVICON}/dotnetcore/dotnetcore-original.svg` },
+      { name: 'ASP.NET Web API', icon: `${DEVICON}/dotnetcore/dotnetcore-original.svg` },
+      { name: 'Windows Forms', icon: `${DEVICON}/windows8/windows8-original.svg` },
+      { name: 'Crystal Reports', icon: `${DEVICON}/crystal/crystal-original.svg` },
     ]
   },
   {
     id: 'database',
     label: 'Databases',
-    color: '#10b981',
+    color: SECONDARY,
     skills: [
-      { name: 'MSSQL', level: 70, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/microsoftsqlserver/microsoftsqlserver-plain.svg' },
-      { name: 'MySQL', level: 70, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg' },
+      { name: 'MSSQL', icon: `${DEVICON}/microsoftsqlserver/microsoftsqlserver-plain.svg` },
+      { name: 'MySQL', icon: `${DEVICON}/mysql/mysql-original.svg` },
     ]
   },
   {
     id: 'gamedev',
     label: 'Game Dev & AR',
-    color: '#ef4444',
+    color: PRIMARY,
     skills: [
-      { name: 'Unity', level: 80, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/unity/unity-original.svg' },
-      { name: 'Game Development', level: 80, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/unity/unity-original.svg' },
-      { name: 'Augmented Reality', level: 70, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/augmentedreality/augmentedreality-original.svg' },
+      { name: 'Unity', icon: `${DEVICON}/unity/unity-original.svg` },
+      { name: 'Game Development', icon: `${DEVICON}/unity/unity-original.svg` },
+      { name: 'Augmented Reality', icon: `${DEVICON}/unity/unity-original.svg` },
     ]
   },
   {
     id: 'design',
     label: 'Design & 3D',
-    color: '#ec4899',
+    color: SECONDARY,
     skills: [
-      { name: 'UI/UX Design', level: 70, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/figma/figma-original.svg' },
-      { name: 'Figma', level: 80, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/figma/figma-original.svg' },
-      { name: 'Adobe Photoshop', level: 80, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/photoshop/photoshop-plain.svg' },
-      { name: 'Blender', level: 80, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/blender/blender-original.svg' },
-      { name: '3D Rendering', level: 70, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/threejs/threejs-original.svg' },
+      { name: 'UI/UX Design', icon: `${DEVICON}/figma/figma-original.svg` },
+      { name: 'Figma', icon: `${DEVICON}/figma/figma-original.svg` },
+      { name: 'Adobe Photoshop', icon: `${DEVICON}/photoshop/photoshop-plain.svg` },
+      { name: 'Blender', icon: `${DEVICON}/blender/blender-original.svg` },
+      { name: '3D Rendering', icon: `${DEVICON}/blender/blender-original.svg` },
     ]
   },
   {
     id: 'tools',
     label: 'Tools',
-    color: '#14b8a6',
+    color: PRIMARY,
     skills: [
-      { name: 'GIT', level: 80, icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg' },
+      { name: 'Git', icon: `${DEVICON}/git/git-original.svg` },
     ]
   },
 ];

@@ -24,14 +24,48 @@
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15);
   border: 1px solid var(--border-color);
   animation: chat-slide-up 0.25s ease;
+  outline: none;
+}
+
+.chat-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-color);
+  margin-bottom: 0.25rem;
+}
+
+.chat-submit-error {
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #fca5a5;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.chat-submit-error a {
+  color: inherit;
+  font-weight: 700;
+}
+
+.dark-mode .chat-submit-error {
+  background: rgba(220, 38, 38, 0.14);
+  border-color: rgba(252, 165, 165, 0.45);
+  color: #fecaca;
+}
+
+.dark-mode .chat-modal-close {
+  color: var(--text-color);
 }
 
 .chat-modal-close {
   position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  width: 32px;
-  height: 32px;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--border-color);
   background: var(--section-bg);
@@ -88,6 +122,12 @@
   box-sizing: border-box;
 }
 
+.chat-form-group input::placeholder,
+.chat-form-group textarea::placeholder {
+  color: var(--text-color);
+  opacity: 0.72;
+}
+
 .chat-form-group input:focus,
 .chat-form-group textarea:focus {
   outline: none;
@@ -115,16 +155,16 @@
 
 .form-error-cm {
   display: block;
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: #ef4444;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #b91c1c;
   margin-top: 0.25rem;
   padding-left: 0.25rem;
-  animation: cm-error-in 0.25s ease;
+  animation: cm-error-in 0.2s ease;
 }
 
 .dark-mode .form-error-cm {
-  color: #f87171;
+  color: #fca5a5;
 }
 
 @keyframes cm-shake {
@@ -142,6 +182,7 @@
 
 .chat-send-btn {
   width: 100%;
+  min-height: 44px;
   padding: 0.8rem;
   background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
   color: white;
@@ -194,6 +235,14 @@
   padding: 1rem 0.5rem;
 }
 
+.cm-success-checkmark {
+  color: var(--secondary-color);
+}
+
+.dark-mode .cm-success-checkmark {
+  color: #7fc28f;
+}
+
 .cm-success-checkmark svg {
   display: block;
 }
@@ -234,12 +283,13 @@
 }
 
 .cm-close-btn {
+  min-height: 44px;
   padding: 0.55rem 1.2rem;
   border-radius: 10px;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .cm-success-btn {

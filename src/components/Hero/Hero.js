@@ -1,191 +1,271 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { skills } from '../../data/skillsData';
+import React, { useState, useRef } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useScrollToSection } from '../../hooks/useScrollToSection';
-import Navbar from './Navbar';
+import ResumeModal from '../shared/ResumeModal';
 import './Hero.css';
 
 /** Curated subset of skills shown as highlight chips */
 const SKILL_HIGHLIGHTS = [
-  'C#', '.NET', 'MSSQL', 'HTML/CSS', 'JavaScript',
-  'React.js', 'Python', 'Java', 'Blender',
-  'Augmented Reality', 'Unity', 'Adobe Photoshop',
-  'Figma', 'GIT',
+  { name: 'C#', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg' },
+  { name: '.NET', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dot-net/dot-net-original.svg' },
+  { name: 'MSSQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/microsoftsqlserver/microsoftsqlserver-plain.svg' },
+  { name: 'Blazor', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/blazor/blazor-original.svg' },
+  { name: 'React.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg' },
+  { name: 'Python', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg' },
+  { name: 'ASP.NET', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dotnetcore/dotnetcore-original.svg' },
+  { name: 'Unity', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/unity/unity-original.svg' },
+  { name: 'Blender', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/blender/blender-original.svg' },
+  { name: 'Crystal Reports', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/crystal/crystal-original.svg' },
+  { name: 'WinForms', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/windows8/windows8-original.svg' },
 ];
 
-const FULL_NAME = "I'm David Rebancos II";
+const SkillHighlightIcon = ({ src }) => {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return null;
+  return (
+    <img
+      src={src}
+      alt=""
+      className="skill-highlight-icon"
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
+};
 
-const Hero = ({ darkMode, toggleDarkMode }) => {
+const containerVariants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.08, delayChildren: 0.05 },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 16 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] },
+  },
+};
+
+const portraitVariants = {
+  hidden: { opacity: 0, x: 18, scale: 0.96, filter: 'blur(8px)' },
+  visible: {
+    opacity: 1,
+    x: 0,
+    scale: 1,
+    filter: 'blur(0px)',
+    transition: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
+  },
+};
+
+const ContributionStrip = ({ github, onViewActivity }) => {
+  const { status, total, activeDays, weeks, weeklyCounts, peakWeek } = github;
+  const completeWeeks = weeks.filter((week) => week.every(Boolean));
+  const sparkWeeks = weeklyCounts.slice(-52);
+
+  return (
+    <div
+      className="hero-contributions"
+      role="group"
+      aria-label={
+        status === 'success'
+          ? `GitHub activity: ${total} contributions across ${activeDays} active days`
+          : 'GitHub activity'
+      }
+    >
+      <span className="hero-contrib-label">
+        <span className="hero-contrib-label-full">
+          GitHub Contributions<span className="hero-contrib-period"> · Last Year</span>
+        </span>
+        <span className="hero-contrib-label-short">GitHub Activity</span>
+      </span>
+
+      {status === 'loading' && (
+        <span className="hero-contrib-loading-note">Loading GitHub activity…</span>
+      )}
+      {status === 'error' && (
+        <span className="hero-contrib-error">GitHub activity unavailable right now.</span>
+      )}
+      {status === 'success' && (
+        <div className="hero-contrib-stats">
+          <span><strong>{total.toLocaleString()}</strong> contributions</span>
+          <span><strong>{activeDays.toLocaleString()}</strong> active days</span>
+        </div>
+      )}
+
+      {status === 'success' && (
+        <div className="hero-contrib-heatmap" aria-hidden="true">
+          {completeWeeks.map((week, weekIndex) => (
+            <div className="hero-contrib-week" key={weekIndex}>
+              {week.map((day) => (
+                <span
+                  key={day.date}
+                  className={`hero-contrib-day level-${day.level ?? 0}`}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {status === 'success' && (
+        <div className="hero-contrib-sparkline" aria-hidden="true">
+          {sparkWeeks.map((count, index) => (
+            <span
+              key={index}
+              className={`hero-contrib-bar ${count === peakWeek ? 'is-peak' : ''} ${count === 0 ? 'is-empty' : ''}`}
+              style={{ '--bar-h': `${Math.max(8, Math.round((count / peakWeek) * 100))}%` }}
+            />
+          ))}
+        </div>
+      )}
+
+      {status === 'loading' && (
+        <div className="hero-contrib-skeleton" aria-hidden="true">
+          {Array.from({ length: 20 }).map((_, index) => (
+            <span key={index} />
+          ))}
+        </div>
+      )}
+
+      <button type="button" className="hero-contrib-link" onClick={onViewActivity}>
+        <span className="hero-contrib-link-full">View detailed activity</span>
+        <span className="hero-contrib-link-short">Details</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  );
+};
+
+const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
   const scrollToSection = useScrollToSection();
-  const [displayText, setDisplayText] = useState('');
-  const [showCursor, setShowCursor] = useState(true);
-  const [isMobile, setIsMobile] = useState(false);
   const [showResume, setShowResume] = useState(false);
   const heroRef = useRef(null);
-
-  /* ---- Responsive detection ---- */
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth <= 768);
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
-  }, []);
-
-  /* ---- Typing effect ---- */
-  useEffect(() => {
-    let index = 0;
-    let cleanup;
-
-    const type = () => {
-      if (index < FULL_NAME.length) {
-        setDisplayText(FULL_NAME.substring(0, index + 1));
-        index++;
-        setTimeout(type, isMobile ? 120 : 100);
-      } else {
-        const interval = setInterval(() => setShowCursor((p) => !p), 500);
-        cleanup = () => clearInterval(interval);
-      }
-    };
-
-    type();
-    return () => cleanup?.();
-  }, [isMobile]);
-
-  const resumeUrl = `${process.env.PUBLIC_URL}/assets/Rebancos_David - Resume (1).pdf`;
+  const reduceMotion = useReducedMotion();
+  const animationProps = reduceMotion ? {} : { initial: 'hidden', animate: 'visible' };
 
   return (
     <section id="home" className="hero-section" ref={heroRef}>
-      <Navbar darkMode={darkMode} />
-
       {/* ---- Theme Toggle ---- */}
       <div className="theme-toggle-container">
-        <label className="theme-switch" htmlFor="checkbox">
-          <input type="checkbox" id="checkbox" checked={darkMode} onChange={toggleDarkMode} />
-          <div className="slider">
+        <label className="theme-switch" htmlFor="theme-toggle">
+          <input
+            type="checkbox"
+            id="theme-toggle"
+            checked={darkMode}
+            onChange={toggleDarkMode}
+            role="switch"
+            aria-checked={darkMode}
+            aria-label="Dark theme"
+          />
+          <span className="slider" aria-hidden="true">
             <span className="sun">☀️</span>
             <span className="moon">🌙</span>
-          </div>
+          </span>
         </label>
       </div>
 
-      {/* ---- Static glass background circles ---- */}
-      <div className="hero-bg-element hero-bg-1" />
-      <div className="hero-bg-element hero-bg-2" />
-      <div className="hero-bg-element hero-bg-3" />
+      {/* ---- Ambient background ---- */}
+      <div className="hero-bg-element hero-bg-1" aria-hidden="true" />
+      <div className="hero-bg-element hero-bg-2" aria-hidden="true" />
+      <div className="hero-bg-element hero-bg-3" aria-hidden="true" />
 
       <div className="hero-container">
-        <div className="hero-content">
-          {/* ---- Profile Image with greeting overlay ---- */}
-          <motion.div
-            className="hero-image-wrapper"
-            initial={{ opacity: 0, scale: 0.5, y: 40 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.1 }}
-          >
-            <div className="hero-image-container">
-              <img
-                src={`${process.env.PUBLIC_URL}/assets/images/profile.png`}
-                alt="David Rebancos II"
-                className="profile-image"
-              />
-              <div className="hero-greeting-overlay">
+        <motion.div className="hero-grid" variants={containerVariants} {...animationProps}>
+          <div className="hero-copy">
+            <motion.h1
+              className="hero-greeting"
+              variants={itemVariants}
+              aria-label="Hi, I'm David Rebancos II"
+            >
+              <span aria-hidden="true" className="hero-greeting-text">
                 <span className="hi-text">HI, </span>
-                <span className="typed-text">{displayText}</span>
-                <span className={`cursor ${showCursor ? 'visible' : ''}`}>|</span>
-              </div>
-            </div>
-          </motion.div>
+                <span className="typed-text">I&apos;m David Rebancos II</span>
+              </span>
+            </motion.h1>
 
-          <p className="hero-intro">
-            I am a full-stack developer driven by the intersection of academic excellence
-            and real-world system reliability. I bring a proven track record from
-            Nationlink/Infoserve Inc. where I architect and maintain high-performance,
-            user-centric fintech solutions. My core value is the ability to handle the
-            entire lifecycle: from scalable web app development (ASP.NET/React.js) and
-            workflow automation to guaranteeing the 24/7 operational continuity of
-            critical ATM/POS financial networks.
-          </p>
+            <motion.p className="hero-role" variants={itemVariants}>
+              <span className="hero-role-primary">Full-Stack Developer</span>
+              <span className="hero-role-sep" aria-hidden="true">·</span>
+              <span className="hero-role-secondary">
+                .NET / React <span aria-hidden="true">·</span> Fintech &amp; 24/7 Network Operations
+              </span>
+            </motion.p>
 
-              {/* ---- Resume Button ---- */}
+            <motion.p className="hero-intro" variants={itemVariants}>
+              I build and maintain production fintech systems at Nationlink/Infoserve Inc. —
+              ASP.NET/React.js web apps, workflow automation, and 24/7 ATM/POS/EMV operations.
+            </motion.p>
+
+            <motion.div className="hero-actions" variants={itemVariants}>
               <button
+                type="button"
                 onClick={() => setShowResume(true)}
                 className={`resume-chip-button ${darkMode ? 'dark-mode' : ''}`}
                 aria-label="View my resume"
               >
                 View Resume
               </button>
+              <button
+                type="button"
+                className="hero-secondary-btn"
+                onClick={() => scrollToSection('projects')}
+              >
+                View Projects
+              </button>
+            </motion.div>
 
-          {/* ---- Skill Highlights ---- */}
-          <div className="skills-highlights-section">
-            <h3 className="skills-highlights-title">Core Technologies</h3>
-            <div className="skills-highlights-container">
-              {SKILL_HIGHLIGHTS.map((skill, index) => (
-                <div
-                  key={skill}
-                  className="skill-highlight-item"
-                  style={{ animationDelay: `${index * 0.1}s` }}
-                >
-                  <span className="skill-highlight-text">{skill}</span>
-                  <div className="skill-highlight-glow" />
-                </div>
-              ))}
-            </div>
+            <motion.div className="skills-highlights-section" variants={itemVariants}>
+              <h2 className="skills-highlights-title">Core Technologies</h2>
+              <div className="skills-highlights-container">
+                {SKILL_HIGHLIGHTS.map((skill) => (
+                  <div key={skill.name} className="skill-highlight-item">
+                    <SkillHighlightIcon src={skill.icon} />
+                    <span className="skill-highlight-text">{skill.name}</span>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            <motion.div className="hero-contrib-wrap" variants={itemVariants}>
+              <ContributionStrip
+                github={githubContributions}
+                onViewActivity={() => scrollToSection('github')}
+              />
+            </motion.div>
           </div>
 
-          {isMobile && (
-            <div className="skills-more-indicator">
-              +{skills.length - SKILL_HIGHLIGHTS.length} more skills
+          <motion.div className="hero-portrait" variants={portraitVariants}>
+            <div className="hero-portrait-frame">
+              <div className="hero-image-container">
+                <img
+                  src={`${process.env.PUBLIC_URL}/assets/images/profile.png`}
+                  alt="David Rebancos II"
+                  className="profile-image"
+                />
+              </div>
             </div>
-          )}
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
 
       {/* ---- Scroll Indicator ---- */}
       <div className="scroll-indicator">
         <button
+          type="button"
           onClick={() => scrollToSection('projects')}
           className="scroll-button"
-          aria-label="Scroll to explore more content"
+          aria-label="Scroll to projects"
         >
-          <div className="scroll-arrow">↓</div>
-          <span className="scroll-text">Explore More</span>
+          <div className="scroll-arrow" aria-hidden="true">↓</div>
+          <span className="scroll-text">Scroll for more</span>
         </button>
       </div>
 
       {/* ---- Resume Modal ---- */}
-      <AnimatePresence>
-        {showResume && (
-          <motion.div
-            className="resume-modal-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setShowResume(false)}
-          >
-            <motion.div
-              className="resume-modal-content"
-              initial={{ opacity: 0, scale: 0.9, y: 30 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 30 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-              onClick={e => e.stopPropagation()}
-            >
-              <button
-                className="resume-modal-close"
-                onClick={() => setShowResume(false)}
-                aria-label="Close resume"
-              >
-                ✕
-              </button>
-              <iframe
-                src={resumeUrl}
-                className="resume-modal-iframe"
-                title="Resume"
-              />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ResumeModal open={showResume} onClose={() => setShowResume(false)} />
     </section>
   );
 };

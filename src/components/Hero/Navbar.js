@@ -1,27 +1,173 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useScrollToSection } from '../../hooks/useScrollToSection';
+import { EMAIL } from '../../data/siteConfig';
+import { socialLinks } from '../../data/socialLinks';
 import './Navbar.css';
 
 const NAV_ITEMS = [
-  { id: 'home', label: 'Home' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'awards-certificates', label: 'Awards' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'home', label: 'Home', icon: 'home' },
+  { id: 'projects', label: 'Projects', icon: 'projects' },
+  { id: 'experience', label: 'Experience', icon: 'experience' },
+  { id: 'skills', label: 'Skills', icon: 'skills' },
+  { id: 'awards-certificates', label: 'Awards', icon: 'awards' },
+  { id: 'contact', label: 'Contact', icon: 'contact' },
 ];
+
+const iconProps = {
+  width: 18,
+  height: 18,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+};
+
+const NavIcon = ({ name }) => {
+  switch (name) {
+    case 'home':
+      return <svg {...iconProps}><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /></svg>;
+    case 'projects':
+      return <svg {...iconProps}><path d="m8 9-4 3 4 3" /><path d="m16 9 4 3-4 3" /><path d="m13.5 5-3 14" /></svg>;
+    case 'experience':
+      return <svg {...iconProps}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M3 12h18" /></svg>;
+    case 'skills':
+      return <svg {...iconProps}><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></svg>;
+    case 'awards':
+      return <svg {...iconProps}><circle cx="12" cy="9" r="5" /><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7" /></svg>;
+    case 'contact':
+      return <svg {...iconProps}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>;
+    default:
+      return null;
+  }
+};
+
+const ChevronRight = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m9 6 6 6-6 6" />
+  </svg>
+);
+
+const GithubIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 19c-4.5 1.5-4.5-2.5-6-3m12 6v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V22" />
+  </svg>
+);
+
+const LinkedInIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6Z" />
+    <rect x="2" y="9" width="4" height="12" />
+    <circle cx="4" cy="4" r="2" />
+  </svg>
+);
 
 const Navbar = ({ darkMode }) => {
   const scrollToSection = useScrollToSection();
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth <= 860 : false));
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('home');
+  const [scrolled, setScrolled] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const navRef = useRef(null);
+  const menuRef = useRef(null);
+  const menuButtonRef = useRef(null);
+
+  const closeMenu = useCallback(() => {
+    setIsMenuOpen(false);
+    menuButtonRef.current?.focus();
+  }, []);
 
   useEffect(() => {
-    const checkScreenSize = () => setIsMobile(window.innerWidth <= 768);
-    checkScreenSize();
+    const checkScreenSize = () => {
+      setIsMobile(window.innerWidth <= 860);
+      if (window.innerWidth > 860) setIsMenuOpen(false);
+    };
     window.addEventListener('resize', checkScreenSize);
     return () => window.removeEventListener('resize', checkScreenSize);
   }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const sections = NAV_ITEMS
+      .map((item) => document.getElementById(item.id))
+      .filter(Boolean);
+    if (!sections.length || typeof IntersectionObserver === 'undefined') return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) setActiveSection(visible[0].target.id);
+      },
+      { rootMargin: '-35% 0px -55% 0px', threshold: [0, 0.25, 0.5, 0.75] }
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    const handlePointerDown = (event) => {
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setIsMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [isMenuOpen]);
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      menuRef.current?.querySelector('.mobile-nav-item')?.focus();
+    }, 0);
+
+    const getFocusable = () =>
+      Array.from(menuRef.current?.querySelectorAll('button, a[href]') || [])
+        .filter((el) => el.getClientRects().length > 0);
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMenu();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = getFocusable();
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isMenuOpen, closeMenu]);
 
   const handleNavClick = (sectionId) => {
     scrollToSection(sectionId);
@@ -29,44 +175,113 @@ const Navbar = ({ darkMode }) => {
   };
 
   return (
-    <nav className={`navbar ${darkMode ? 'dark-mode' : ''}`}>
+    <nav className={`navbar ${darkMode ? 'dark-mode' : ''} ${scrolled ? 'is-scrolled' : ''}`} aria-label="Primary" ref={navRef}>
       {isMobile ? (
-        <div className="mobile-nav">
-          <button
-            className={`menu-button ${isMenuOpen ? 'open' : ''}`}
-            onClick={() => setIsMenuOpen((prev) => !prev)}
-            aria-label="Toggle menu"
-          >
-            <span />
-            <span />
-            <span />
-          </button>
-
+        <>
           {isMenuOpen && (
-            <div className="mobile-menu">
-              {NAV_ITEMS.map((item) => (
-                <button
-                  key={item.id}
-                  className="mobile-nav-item"
-                  onClick={() => handleNavClick(item.id)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+            <div
+              className="mobile-menu-backdrop"
+              onClick={closeMenu}
+              aria-hidden="true"
+            />
           )}
-        </div>
+          <div className="mobile-nav">
+            <button
+              type="button"
+              ref={menuButtonRef}
+              className={`menu-button ${isMenuOpen ? 'open' : ''}`}
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-nav-menu"
+            >
+              <span className="menu-icon" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+            </button>
+
+            {isMenuOpen && (
+              <div
+                id="mobile-nav-menu"
+                ref={menuRef}
+                className="mobile-menu"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Mobile navigation"
+              >
+                <div className="mobile-menu-links">
+                  {NAV_ITEMS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`mobile-nav-item ${activeSection === item.id ? 'active' : ''}`}
+                      onClick={() => handleNavClick(item.id)}
+                      aria-current={activeSection === item.id ? 'location' : undefined}
+                    >
+                      <span className="mobile-nav-icon" aria-hidden="true">
+                        <NavIcon name={item.icon} />
+                      </span>
+                      <span className="mobile-nav-label">{item.label}</span>
+                      <span className="mobile-nav-chevron" aria-hidden="true">
+                        <ChevronRight />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mobile-menu-footer">
+                  <div className="mobile-quick-links">
+                    <a
+                      href={socialLinks.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="GitHub profile"
+                    >
+                      <GithubIcon />
+                    </a>
+                    <a
+                      href={socialLinks.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="LinkedIn profile"
+                    >
+                      <LinkedInIcon />
+                    </a>
+                    <a href={`mailto:${EMAIL}`} aria-label="Email David Rebancos II">
+                      <NavIcon name="contact" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </>
       ) : (
         <div className="pill-nav">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              className="nav-pill"
-              onClick={() => handleNavClick(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`nav-pill ${isActive ? 'active' : ''}`}
+                onClick={() => handleNavClick(item.id)}
+                aria-current={isActive ? 'location' : undefined}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    className="nav-active-pill"
+                    aria-hidden="true"
+                    transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }}
+                  />
+                )}
+                <span className="nav-pill-label">{item.label}</span>
+              </button>
+            );
+          })}
         </div>
       )}
     </nav>

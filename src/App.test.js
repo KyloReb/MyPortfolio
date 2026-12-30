@@ -1,8 +1,40 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import App from './App';
 
-test('renders learn react link', () => {
+class MockIntersectionObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+beforeEach(() => {
+  global.IntersectionObserver = MockIntersectionObserver;
+  global.fetch = jest.fn(() =>
+    Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({ contributions: [], total: { lastYear: 0 } }),
+    })
+  );
+  window.matchMedia = window.matchMedia || (() => ({
+    matches: false,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+test('renders portfolio landmarks and hero heading', async () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+
+  expect(screen.getByRole('heading', { level: 1, name: /David Rebancos II/i })).toBeInTheDocument();
+  expect(screen.getByRole('main')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 2, name: /Technical Skills/i })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /Skip to main content/i })).toBeInTheDocument();
+
+  await waitFor(() => expect(global.fetch).toHaveBeenCalled());
 });

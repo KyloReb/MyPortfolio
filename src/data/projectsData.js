@@ -1,11 +1,8 @@
 export const projectFilters = [
   { id: 'all', label: 'All' },
-  { id: 'mobile', label: 'Mobile', color: '#ec4899' },
-  { id: 'web', label: 'Web', color: '#6366f1' },
-  { id: 'desktop', label: 'Desktop', color: '#06b6d4' },
-  { id: 'game', label: 'Game', color: '#f59e0b' },
-  { id: 'ar', label: 'AR/3D', color: '#10b981' },
-  { id: 'api', label: 'API', color: '#8b5cf6' },
+  { id: 'web', label: 'Web & API', categories: ['web', 'api'] },
+  { id: 'desktop', label: 'Desktop', categories: ['desktop'] },
+  { id: 'mobile', label: 'Mobile & Games', categories: ['mobile', 'game', 'ar'] },
 ];
 
 export const projects = [
@@ -17,17 +14,31 @@ export const projects = [
     screenshots: ['FinanceManagement.png'],
     github: 'https://github.com/KyloReb/FinanceManagementConsole',
     categories: ['web'],
+    featured: true,
+    caseStudy: {
+      role: 'Developer',
+      context: 'Financial tracking needed a fast, secure desktop-style workflow with cloud-backed data and automated reporting.',
+      built: 'Built a .NET 10 financial tracker with a MudBlazor UI, enterprise Google Cloud data integration, and automated reporting.',
+      outcome: 'A lightning-fast, secure financial management console with cloud-backed reporting.',
+    },
     tags: ['C#', '.NET 10', 'MudBlazor', 'Google Cloud', 'Blazor']
   },
   {
-    id: 'kinderpal',
-    title: 'KinderPal',
-    description: 'A mobile-based learning application designed for the Barangay 740 Day care Center. Uses Augmented Reality, 3D-Rendered Objects, Lessons and Game-like Assessment to create a comprehensive platform that fosters holistic growth.',
-    image: 'KinderPal.png',
-    screenshots: ['KinderPal.png'],
-    github: 'https://github.com/KyloReb/KinderPal',
-    categories: ['mobile', 'ar', 'game'],
-    tags: ['C#', 'Unity', 'Blender', 'AR', '3D Rendering']
+    id: 'nlk-ftp-reports',
+    title: 'NLK FTP Reports',
+    description: 'A Blazor Interactive Server application for browsing, searching, and previewing .txt report files inside password-protected .rar archives. Designed for daily report workflows where archives arrive via FTP/SFTP and are organized by month.',
+    image: 'NlkFtpReports.png',
+    screenshots: ['NlkFtpReports.png'],
+    github: 'https://github.com/KyloReb/NlkFtpReports',
+    categories: ['web'],
+    featured: true,
+    caseStudy: {
+      role: 'Developer',
+      context: 'Daily report archives arrive via FTP/SFTP as password-protected .rar files organized by month, with hundreds of report entries to browse and search.',
+      built: 'Built a Blazor Interactive Server app with a three-panel dashboard, UnRAR archive listing and text preview, tabs and split view, regex find with row highlighting, a file watcher, BIN lookup, and ticket verification workflows backed by SQLite.',
+      outcome: 'Lists 900+ archive entries in about 0.14s, keeps previews cached, renders the viewer with a virtualized 160-line window, and supports LAN ticket verification and complaint-sheet export.',
+    },
+    tags: ['C#', 'Blazor', 'SQLite', 'UnRAR', 'JavaScript']
   },
   {
     id: 'inventory-mgmt',
@@ -37,6 +48,13 @@ export const projects = [
     screenshots: ['InventoryManagementSys.png'],
     github: 'https://github.com/KyloReb/InventorySystem',
     categories: ['desktop'],
+    featured: true,
+    caseStudy: {
+      role: 'Developer',
+      context: 'Needed a complete way to manage supplies and assets inventory in one application.',
+      built: 'Built a Windows Forms application for viewing, editing, searching, and exporting inventory data with user roles, activity logging, and SQL Server connectivity.',
+      outcome: 'Centralized inventory management with role-based access, activity logging, and exportable data.',
+    },
     tags: ['C#', '.NET Framework', 'Windows Forms', 'SQL Server', 'Entity Framework']
   },
   {
@@ -47,6 +65,13 @@ export const projects = [
     screenshots: ['ReportGeneratingSystem.png'],
     github: 'https://github.com/KyloReb/ReportGen',
     categories: ['desktop'],
+    featured: true,
+    caseStudy: {
+      role: 'Developer',
+      context: 'Transactional reports needed a dedicated way to generate and view multiple report types with controlled access and flexible viewing.',
+      built: 'Built a Windows Forms application that integrates Crystal Reports for rendering, supports QR, POS, and ATM report types, and includes dynamic zoom controls and user session management.',
+      outcome: 'Generates and displays transactional reports across QR, POS, and ATM report types from one desktop tool.',
+    },
     tags: ['C#', '.NET Framework', 'Windows Forms', 'MSSQL', 'Crystal Report']
   },
   {
@@ -55,7 +80,6 @@ export const projects = [
     description: 'A web API built with ASP.NET Framework 4.7.2 for managing Service Level Agreements. Features user authentication, complete CRUD operations, graphical transaction displays, and customizable SLA parameters.',
     image: 'SlaApi.png',
     screenshots: ['SlaApi.png'],
-    github: 'https://github.com/KyloReb/SlaApi',
     categories: ['web', 'api'],
     tags: ['ASP.NET', 'Web API', 'C#', 'MSSQL', 'Entity Framework', 'Chart.js']
   },
@@ -65,7 +89,6 @@ export const projects = [
     description: 'A web application for managing Service Level Agreements with user authentication, complete CRUD operations, graphical transaction displays, and customizable SLA parameters for comprehensive service agreement management.',
     image: 'Sla.png',
     screenshots: ['Sla.png'],
-    github: 'https://github.com/KyloReb/SlaMonitoring',
     categories: ['web'],
     tags: ['ASP.NET', 'C#', 'MSSQL', 'Entity Framework', 'JavaScript', 'Bootstrap']
   },
@@ -75,7 +98,6 @@ export const projects = [
     description: 'A mobile running-based platform arcade game that merges entertainment with specialized learning in computer technology. The core objective is to boost the player\'s knowledge through an engaging typing experience.',
     image: 'ICTowers.jpg',
     screenshots: ['ICTowers.jpg'],
-    github: 'https://github.com/yourusername/task-app',
     categories: ['mobile', 'game'],
     tags: ['C#', 'Unity', 'Adobe Photoshop']
   },
@@ -85,7 +107,6 @@ export const projects = [
     description: 'A desktop application tailored for Universidad De Manila. Records essential visitor data like name, role, date/time, address, and concerns in a centralized database, with a feedback feature for continuous improvement.',
     image: 'VisitorTracker.jpg',
     screenshots: ['VisitorTracker.jpg'],
-    github: 'https://github.com/yourusername/task-app',
     categories: ['desktop'],
     tags: ['C#', 'Adobe Photoshop', 'Unity']
   },
@@ -95,7 +116,6 @@ export const projects = [
     description: 'A secure desktop application for managing online wallets, simplifying financial management with a user-friendly interface and robust features for both individuals and businesses.',
     image: 'EPocket.png',
     screenshots: ['EPocket.png'],
-    github: 'https://github.com/yourusername/weather-app',
     categories: ['desktop'],
     tags: ['C#', 'Visual Studio', 'Windows Form', 'MSSQL']
   },
@@ -105,7 +125,6 @@ export const projects = [
     description: 'An Android mobile game featuring a spaceship navigating through meteor storms, integrating a health system and strategic shooting mechanics for an engaging gameplay experience.',
     image: 'SpaceAttack.png',
     screenshots: ['SpaceAttack.png'],
-    github: 'https://github.com/yourusername/task-app',
     categories: ['mobile', 'game'],
     tags: ['C#', 'Unity', 'Adobe Photoshop']
   },
@@ -115,7 +134,6 @@ export const projects = [
     description: 'A desktop point-of-sale system tailored for the Universidad De Manila Canteen. Organizes sales and payment transactions, rings up items by department, tracks sales, adds taxes, and creates receipts for a hassle-free transaction experience.',
     image: 'PointOfSales.jpg',
     screenshots: ['PointOfSales.jpg'],
-    github: 'https://github.com/yourusername/task-app',
     categories: ['desktop'],
     tags: ['C#', 'Adobe Photoshop', 'Unity']
   }
