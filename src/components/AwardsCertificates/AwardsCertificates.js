@@ -105,14 +105,44 @@ const ItemMedia = ({ item }) => {
   );
 };
 
+const LaurelWreath = () => (
+  <svg className="honor-laurel" viewBox="0 0 120 120" aria-hidden="true">
+    <g fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M52 110C34 104 18 88 15 64c-2-12 2-24 10-33" fill="none" />
+      <path d="M25 96c-7-1-12-5-14-11 7-1 13 3 14 11Z" />
+      <path d="M20 82c-7-2-11-7-12-13 7 0 12 5 12 13Z" />
+      <path d="M18 68c-7-2-10-8-10-14 7 1 11 6 10 14Z" />
+      <path d="M20 54c-6-3-9-8-8-14 7 2 10 7 8 14Z" />
+      <path d="M25 42c-5-4-7-9-5-15 6 3 8 8 5 15Z" />
+      <path d="M34 32c-4-5-4-10-1-15 5 4 6 9 1 15Z" />
+    </g>
+    <g transform="translate(120 0) scale(-1 1)" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M52 110C34 104 18 88 15 64c-2-12 2-24 10-33" fill="none" />
+      <path d="M25 96c-7-1-12-5-14-11 7-1 13 3 14 11Z" />
+      <path d="M20 82c-7-2-11-7-12-13 7 0 12 5 12 13Z" />
+      <path d="M18 68c-7-2-10-8-10-14 7 1 11 6 10 14Z" />
+      <path d="M20 54c-6-3-9-8-8-14 7 2 10 7 8 14Z" />
+      <path d="M25 42c-5-4-7-9-5-15 6 3 8 8 5 15Z" />
+      <path d="M34 32c-4-5-4-10-1-15 5 4 6 9 1 15Z" />
+    </g>
+  </svg>
+);
+
 const FeaturedHonor = ({ item, issuerCode, onOpen }) => (
   <article className="honor-spotlight">
-    <div className="honor-medallion" aria-hidden="true">
-      <AwardIcon size={32} />
+    <span className="honor-watermark" aria-hidden="true">
+      <AwardIcon size={190} />
+    </span>
+
+    <div className="honor-seal">
+      <LaurelWreath />
+      <div className="honor-medallion" aria-hidden="true">
+        <AwardIcon size={26} />
+      </div>
+      <span className="honor-ribbon">Academic Honor</span>
     </div>
 
     <div className="honor-copy">
-      <span className="honor-label">Academic Honor</span>
       <h3 className="honor-title">{item.title}</h3>
       {item.degree && <p className="honor-degree">{item.degree}</p>}
       <p className="honor-meta">
@@ -126,10 +156,10 @@ const FeaturedHonor = ({ item, issuerCode, onOpen }) => (
 
     <div className="honor-side">
       {item.gpa && (
-        <span className="honor-gpa">
+        <div className="honor-gpa-seal" aria-label={`GPA ${item.gpa}`}>
           <span className="honor-gpa-label">GPA</span>
-          {item.gpa}
-        </span>
+          <span className="honor-gpa-value">{item.gpa}</span>
+        </div>
       )}
       <button type="button" className="honor-details-btn" onClick={onOpen}>
         Details
@@ -143,6 +173,7 @@ const AwardsCertificates = () => {
   const [selectedItem, setSelectedItem] = useState(null);
   const [filter, setFilter] = useState('all');
   const [sortBy, setSortBy] = useState('date');
+  const [showAllMobile, setShowAllMobile] = useState(false);
   const [isInView, setIsInView] = useState(false);
   const sectionRef = useRef(null);
 
@@ -228,7 +259,10 @@ const AwardsCertificates = () => {
                 key={f.id}
                 type="button"
                 className={`filter-btn ${filter === f.id ? 'active' : ''}`}
-                onClick={() => setFilter(f.id)}
+                onClick={() => {
+                  setFilter(f.id);
+                  setShowAllMobile(false);
+                }}
                 aria-pressed={filter === f.id}
               >
                 <span>{f.label}</span>
@@ -264,7 +298,7 @@ const AwardsCertificates = () => {
           />
         )}
 
-        <div className={`items-grid ${isInView ? 'animate-in' : ''}`}>
+        <div className={`items-grid ${isInView ? 'animate-in' : ''} ${showAllMobile ? 'items-grid--expanded' : 'items-grid--collapsed'}`}>
           {displayedItems.map((item, index) => {
             const isAward = item.type === 'award';
             const issuerCode = getIssuerCode(item.issuer);
@@ -285,26 +319,18 @@ const AwardsCertificates = () => {
                   >
                     <ItemMedia item={item} />
                   </button>
-
-                  {!isAward && (
-                    <span className="item-status-badge item-status-badge--verified">
-                      <CheckIcon />
-                      <span className="status-badge-label">Verified</span>
-                    </span>
-                  )}
-
-                  {isAward && (
-                    <span className="item-status-badge item-status-badge--award">
-                      <AwardIcon />
-                      <span className="status-badge-label">Award</span>
-                    </span>
-                  )}
                 </div>
 
                 <div className="item-content">
                   <div className="item-issuer-row">
                     <span className="issuer-code">{issuerCode}</span>
                     <span className="item-issuer">{item.issuer}</span>
+                    <span
+                      className={`item-status-badge ${isAward ? 'item-status-badge--award' : 'item-status-badge--verified'}`}
+                    >
+                      {isAward ? <AwardIcon /> : <CheckIcon />}
+                      <span className="status-badge-label">{isAward ? 'Award' : 'Verified'}</span>
+                    </span>
                   </div>
 
                   <h3 className="item-title">
@@ -375,6 +401,19 @@ const AwardsCertificates = () => {
             );
           })}
         </div>
+
+        {displayedItems.length > 4 && (
+          <button
+            type="button"
+            className="awards-show-more"
+            onClick={() => setShowAllMobile((prev) => !prev)}
+            aria-expanded={showAllMobile}
+          >
+            {showAllMobile
+              ? 'Show fewer credentials'
+              : `Show all ${visibleCount} awards & certificates`}
+          </button>
+        )}
 
         {displayedItems.length === 0 && (
           <div className="empty-state">

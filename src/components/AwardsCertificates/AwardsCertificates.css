@@ -958,3 +958,338 @@
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Verified badge in card body + prestige Honor Spotlight
+   ========================================================================== */
+
+.item-issuer-row {
+  gap: 0.35rem;
+}
+
+.item-issuer {
+  flex: 1 1 auto;
+}
+
+.item-status-badge {
+  position: static;
+  top: auto;
+  right: auto;
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0.18rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  line-height: 1.1;
+  z-index: auto;
+}
+
+.item-status-badge--verified {
+  background: color-mix(in srgb, var(--secondary-color) 12%, var(--card-bg));
+  color: var(--secondary-text);
+  border: 1px solid color-mix(in srgb, var(--secondary-color) 30%, transparent);
+  box-shadow: none;
+}
+
+.item-status-badge--award {
+  background: color-mix(in srgb, var(--primary-color) 12%, var(--card-bg));
+  color: var(--primary-text);
+  border: 1px solid color-mix(in srgb, var(--primary-color) 30%, transparent);
+}
+
+.awards-show-more {
+  display: none;
+}
+
+.honor-spotlight {
+  position: relative;
+  overflow: hidden;
+  grid-template-columns: 136px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem 1.5rem;
+  padding: 1.5rem 1.6rem;
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--primary-color) 9%, var(--card-bg)) 0%,
+      color-mix(in srgb, var(--secondary-color) 8%, var(--card-bg)) 100%
+    );
+  border: 1px solid color-mix(in srgb, var(--primary-color) 32%, var(--border-color));
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--shadow-color) 65%, transparent);
+}
+
+.honor-watermark {
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-color);
+  opacity: 0.045;
+  pointer-events: none;
+  line-height: 0;
+}
+
+.honor-watermark svg {
+  width: 190px;
+  height: 190px;
+}
+
+.honor-seal {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  flex-shrink: 0;
+}
+
+.honor-laurel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--primary-text);
+  opacity: 0.78;
+}
+
+.honor-medallion {
+  position: relative;
+  z-index: 1;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--primary-color) 24%, #fff);
+  background: var(--primary-color);
+  color: #fff;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--primary-color) 30%, transparent);
+}
+
+.honor-ribbon {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  background: var(--card-bg);
+  border: 1px solid color-mix(in srgb, var(--primary-color) 36%, var(--border-color));
+  color: var(--primary-text);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--shadow-color) 55%, transparent);
+}
+
+.honor-title {
+  font-size: clamp(1.7rem, 2.7vw, 2.25rem);
+  margin-bottom: 0.25rem;
+}
+
+.honor-degree {
+  font-size: 0.95rem;
+}
+
+.honor-meta {
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  margin-bottom: 0.4rem;
+}
+
+.honor-description {
+  font-size: 0.86rem;
+  max-width: 60ch;
+}
+
+.honor-side {
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.honor-gpa-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.08rem;
+  width: 94px;
+  height: 94px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--secondary-color) 42%, transparent);
+  background: color-mix(in srgb, var(--secondary-color) 10%, var(--card-bg));
+  color: var(--secondary-text);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--secondary-color) 16%, transparent);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.honor-spotlight:hover .honor-gpa-seal {
+  transform: scale(1.04);
+}
+
+.honor-gpa-label {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.86;
+}
+
+.honor-gpa-value {
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.honor-details-btn {
+  min-height: 44px;
+}
+
+.honor-spotlight:hover .honor-medallion {
+  transform: rotate(-4deg) scale(1.04);
+}
+
+@media (max-width: 767px) {
+  .item-status-badge {
+    position: static;
+    margin-left: auto;
+    padding: 0.15rem 0.3rem;
+    border-radius: 999px;
+  }
+
+  .status-badge-label {
+    display: none;
+  }
+
+  .honor-spotlight {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "seal copy"
+      "side side";
+    align-items: center;
+    gap: 0.8rem 0.85rem;
+    padding: 1rem 0.9rem;
+  }
+
+  .honor-watermark {
+    display: none;
+  }
+
+  .honor-seal {
+    grid-area: seal;
+    width: 88px;
+    height: 88px;
+  }
+
+  .honor-medallion {
+    width: 52px;
+    height: 52px;
+    border-width: 2px;
+  }
+
+  .honor-medallion svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .honor-ribbon {
+    font-size: 0.5rem;
+    padding: 0.12rem 0.34rem;
+    bottom: -1px;
+  }
+
+  .honor-copy {
+    grid-area: copy;
+  }
+
+  .honor-title {
+    font-size: 1.45rem;
+  }
+
+  .honor-degree {
+    font-size: 0.82rem;
+  }
+
+  .honor-meta {
+    font-size: 0.74rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .honor-description {
+    font-size: 0.78rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .honor-side {
+    grid-area: side;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 0.6rem;
+  }
+
+  .honor-gpa-seal {
+    width: auto;
+    height: auto;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.32rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: 12px;
+  }
+
+  .honor-gpa-value {
+    font-size: 1.15rem;
+  }
+
+  .honor-details-btn {
+    flex: 1;
+    max-width: 210px;
+  }
+
+  .items-grid--collapsed .item-card:nth-child(n + 5) {
+    display: none;
+  }
+
+  .awards-show-more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    margin: 0.85rem auto 0;
+    padding: 0.55rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--primary-color);
+    background: transparent;
+    color: var(--primary-text);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .awards-show-more:hover {
+    background: var(--primary-color);
+    color: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .honor-gpa-seal {
+    transition: none !important;
+  }
+
+  .honor-spotlight:hover .honor-gpa-seal {
+    transform: none;
+  }
+}
