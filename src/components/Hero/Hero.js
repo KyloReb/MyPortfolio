@@ -65,7 +65,7 @@ const portraitVariants = {
 };
 
 const ContributionStrip = ({ github, onViewActivity }) => {
-  const { status, total, activeDays, weeks, weeklyCounts, peakWeek } = github;
+  const { status, total, allTimeTotal, activeDays, weeks, weeklyCounts, peakWeek } = github;
   const completeWeeks = weeks.filter((week) => week.every(Boolean));
   const sparkWeeks = weeklyCounts.slice(-52);
 
@@ -75,7 +75,7 @@ const ContributionStrip = ({ github, onViewActivity }) => {
       role="group"
       aria-label={
         status === 'success'
-          ? `GitHub activity: ${total} contributions across ${activeDays} active days`
+          ? `GitHub activity: ${allTimeTotal} all-time contributions, ${total} in the last year across ${activeDays} active days`
           : 'GitHub activity'
       }
     >
@@ -94,8 +94,8 @@ const ContributionStrip = ({ github, onViewActivity }) => {
       )}
       {status === 'success' && (
         <div className="hero-contrib-stats">
-          <span><strong>{total.toLocaleString()}</strong> contributions</span>
-          <span><strong>{activeDays.toLocaleString()}</strong> active days</span>
+          <span><strong>{total.toLocaleString()}</strong> last year</span>
+          <span><strong>{allTimeTotal.toLocaleString()}</strong> all-time</span>
         </div>
       )}
 

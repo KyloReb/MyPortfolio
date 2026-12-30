@@ -151,9 +151,9 @@ const FeaturedCompactCard = ({ project, onOpen }) => {
 
 const Projects = () => {
   const [activeFilter, setActiveFilter] = useState('all');
-  const [showAllMore, setShowAllMore] = useState(false);
   const [modalState, setModalState] = useState(null);
   const [activeCompactIndex, setActiveCompactIndex] = useState(0);
+  const [activeMoreIndex, setActiveMoreIndex] = useState(0);
   const [isCompactView, setIsCompactView] = useState(() => (
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
@@ -161,6 +161,8 @@ const Projects = () => {
   ));
   const sideTrackRef = useRef(null);
   const scrollRafRef = useRef(null);
+  const moreTrackRef = useRef(null);
+  const moreScrollRafRef = useRef(null);
 
   const featuredProjects = useMemo(() => projects.filter((p) => p.featured), []);
   const moreProjects = useMemo(() => projects.filter((p) => !p.featured), []);
@@ -224,6 +226,61 @@ const Projects = () => {
     setActiveCompactIndex(index);
   }, []);
 
+  const updateActiveMore = useCallback(() => {
+    const track = moreTrackRef.current;
+    if (!track) return;
+
+    const cards = Array.from(track.querySelectorAll('.project-card'));
+    if (!cards.length || track.scrollWidth <= track.clientWidth + 1) {
+      setActiveMoreIndex(0);
+      return;
+    }
+
+    const trackRect = track.getBoundingClientRect();
+    const trackCenter = trackRect.left + track.clientWidth / 2;
+    let closestIndex = 0;
+    let closestDistance = Infinity;
+
+    cards.forEach((card, index) => {
+      const cardRect = card.getBoundingClientRect();
+      const distance = Math.abs((cardRect.left + cardRect.width / 2) - trackCenter);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
+
+    setActiveMoreIndex((prev) => (prev === closestIndex ? prev : closestIndex));
+  }, []);
+
+  const handleMoreScroll = useCallback(() => {
+    if (moreScrollRafRef.current !== null) return;
+    moreScrollRafRef.current = window.requestAnimationFrame(() => {
+      moreScrollRafRef.current = null;
+      updateActiveMore();
+    });
+  }, [updateActiveMore]);
+
+  const goToMoreProject = useCallback((index) => {
+    const track = moreTrackRef.current;
+    const cards = track ? Array.from(track.querySelectorAll('.project-card')) : [];
+    const card = cards[index];
+    if (!track || !card) return;
+
+    const trackRect = track.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    const targetLeft = track.scrollLeft + (cardRect.left - trackRect.left);
+    const reduceMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    track.scrollTo({
+      left: targetLeft,
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    });
+    setActiveMoreIndex(index);
+  }, []);
+
   useEffect(() => {
     const track = sideTrackRef.current;
     if (!track) return undefined;
@@ -259,6 +316,28 @@ const Projects = () => {
     if (!selected?.categories) return moreProjects;
     return moreProjects.filter((p) => p.categories.some((c) => selected.categories.includes(c)));
   }, [activeFilter, moreProjects]);
+
+  useEffect(() => {
+    const track = moreTrackRef.current;
+    if (!track) return undefined;
+
+    const syncLayout = () => updateActiveMore();
+
+    track.scrollLeft = 0;
+    setActiveMoreIndex(0);
+    updateActiveMore();
+    track.addEventListener('scroll', handleMoreScroll, { passive: true });
+    window.addEventListener('resize', syncLayout);
+
+    return () => {
+      track.removeEventListener('scroll', handleMoreScroll);
+      window.removeEventListener('resize', syncLayout);
+      if (moreScrollRafRef.current !== null) {
+        window.cancelAnimationFrame(moreScrollRafRef.current);
+        moreScrollRafRef.current = null;
+      }
+    };
+  }, [activeFilter, filteredMoreProjects.length, handleMoreScroll, updateActiveMore]);
 
   const filterCounts = useMemo(() => {
     return projectFilters.reduce((counts, filter) => {
@@ -357,7 +436,6 @@ const Projects = () => {
                 className={`project-filter-pill ${activeFilter === f.id ? 'active' : ''}`}
                 onClick={() => {
                   setActiveFilter(f.id);
-                  setShowAllMore(false);
                 }}
                 aria-pressed={activeFilter === f.id}
               >
@@ -368,7 +446,13 @@ const Projects = () => {
           </div>
         </div>
 
-        <div className={`projects-grid ${showAllMore ? '' : 'projects-grid--collapsed'}`}>
+        <div
+          ref={moreTrackRef}
+          className="projects-grid"
+          role={isCompactView && filteredMoreProjects.length > 1 ? 'region' : undefined}
+          aria-label={isCompactView && filteredMoreProjects.length > 1 ? 'More projects' : undefined}
+          tabIndex={isCompactView && filteredMoreProjects.length > 1 ? 0 : undefined}
+        >
           {filteredMoreProjects.map((project) => {
             const indexInList = filteredMoreProjects.indexOf(project);
             const extraTags = Math.max(0, project.tags.length - 3);
@@ -406,9 +490,24 @@ const Projects = () => {
                 <div className="project-body">
                   <div className="project-title-row">
                     <h3 className="project-title">{project.title}</h3>
+                    {project.github && (
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-card-repo-inline"
+                        aria-label={`View ${project.title} source code on GitHub`}
+                      >
+                        <GitHubIcon size={15} />
+                      </a>
+                    )}
                     <span className="project-card-arrow" aria-hidden="true">↗</span>
                   </div>
                   <p className="project-description-text">{project.description}</p>
+                  <span className="project-card-readmore" aria-hidden="true">
+                    Read more
+                    <span>→</span>
+                  </span>
                   <div className="project-tags">
                     {project.tags.slice(0, 3).map((tag) => (
                       <span key={tag} className="project-tag">
@@ -432,17 +531,28 @@ const Projects = () => {
           })}
         </div>
 
-        {filteredMoreProjects.length > 4 && (
-          <button
-            type="button"
-            className="projects-show-more"
-            onClick={() => setShowAllMore((prev) => !prev)}
-            aria-expanded={showAllMore}
-          >
-            {showAllMore
-              ? 'Show fewer projects'
-              : `Show all ${filteredMoreProjects.length} projects`}
-          </button>
+        {filteredMoreProjects.length > 1 && (
+          <div className="featured-carousel-meta more-carousel-meta">
+            <div className="featured-carousel-dots" role="group" aria-label="More projects slide navigation">
+              {filteredMoreProjects.map((project, index) => (
+                <button
+                  key={project.id}
+                  type="button"
+                  className={`featured-carousel-dot ${activeMoreIndex === index ? 'active' : ''}`}
+                  onClick={() => goToMoreProject(index)}
+                  aria-label={`Show ${project.title}`}
+                  aria-current={activeMoreIndex === index ? 'true' : undefined}
+                />
+              ))}
+            </div>
+            <span className="featured-carousel-hint" aria-hidden="true">
+              Swipe to explore
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+              </svg>
+            </span>
+          </div>
         )}
 
         {filteredMoreProjects.length === 0 && (

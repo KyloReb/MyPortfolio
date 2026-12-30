@@ -1,127 +1,420 @@
+/* GitHubContributions.css — interactive activity dashboard */
+
 .github-section {
-  padding: 5rem 1rem;
-  background: var(--projects-bg, var(--section-bg));
   position: relative;
   overflow: hidden;
+  padding: 4.75rem 1rem;
+  background:
+    radial-gradient(62% 58% at 100% 0%, color-mix(in srgb, var(--primary-color) 12%, transparent) 0%, transparent 64%),
+    radial-gradient(56% 52% at 0% 100%, color-mix(in srgb, var(--secondary-color) 10%, transparent) 0%, transparent 64%),
+    var(--projects-bg, var(--section-bg));
 }
 
 .github-container {
-  max-width: 1100px;
-  margin: 0 auto;
   position: relative;
   z-index: 1;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.github-heading-wrap {
+  text-align: center;
+  margin-bottom: 1.9rem;
+}
+
+.github-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.24rem 0.65rem;
+  margin-bottom: 0.55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary-color) 24%, var(--border-color));
+  background: color-mix(in srgb, var(--card-bg) 78%, transparent);
+  color: var(--primary-text);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  line-height: 1.3;
+  text-transform: uppercase;
 }
 
 .github-section-title {
+  margin: 0 0 0.5rem;
   text-align: center;
   font-size: clamp(1.9rem, 4vw, 2.6rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--text-color);
-  margin: 0 0 0.6rem;
 }
 
 .github-subtitle {
+  max-width: 56ch;
+  margin: 0 auto;
   text-align: center;
-  color: var(--text-color);
-  opacity: 0.75;
-  margin: 0 auto 2rem;
-  max-width: 60ch;
   font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--text-color);
+  opacity: 0.76;
 }
 
-.github-card {
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
-  padding: 1.5rem;
-  box-shadow: 0 8px 24px var(--shadow-color);
-}
+/* ==========================================================================
+   Dashboard shell
+   ========================================================================== */
 
-.github-card-header {
+.github-dashboard {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.github-dashboard-header {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding: 0 0.15rem;
+}
+
+.github-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.github-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--primary-color) 70%, transparent);
 }
 
 .github-handle {
-  margin: 0 0 0.2rem;
-  font-weight: 700;
+  margin: 0 0 0.1rem;
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1.25;
   color: var(--text-color);
 }
 
 .github-card-copy {
   margin: 0;
-  font-size: 0.85rem;
-  color: var(--text-color);
-  opacity: 0.72;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
 }
 
 .github-profile-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.38rem;
+  flex-shrink: 0;
   min-height: 44px;
-  padding: 0.5rem 1rem;
-  border-radius: 10px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
   background: var(--primary-color);
   color: #fff;
   text-decoration: none;
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+  transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .github-profile-link:hover {
-  opacity: 0.9;
+  filter: brightness(1.08);
   transform: translateY(-1px);
+  box-shadow: 0 10px 22px -14px var(--primary-color);
 }
 
+.github-profile-link:focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 2px;
+}
+
+.github-profile-label-mobile {
+  display: none;
+}
+
+/* ==========================================================================
+   Stat tiles
+   ========================================================================== */
+
 .github-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem 2.5rem;
-  padding: 0.75rem 0 1.25rem;
-  border-top: 1px solid var(--border-color);
+  display: grid;
+  grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  align-items: stretch;
 }
 
 .github-stat {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.16rem;
+  min-width: 0;
+  padding: 1.05rem 1.1rem 1rem;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  box-shadow: 0 10px 26px -22px var(--shadow-color);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.github-stat:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--primary-color) 30%, var(--border-color));
+  box-shadow: 0 16px 30px -22px var(--shadow-color);
+}
+
+.github-stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.github-stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--primary-color) 18%, transparent);
+  background: color-mix(in srgb, var(--primary-color) 10%, var(--card-bg));
+  color: var(--primary-text);
+}
+
+.github-stat:nth-child(3) .github-stat-icon {
+  border-color: color-mix(in srgb, var(--secondary-color) 20%, transparent);
+  background: color-mix(in srgb, var(--secondary-color) 12%, var(--card-bg));
+  color: var(--secondary-text);
+}
+
+.github-stat-tag {
+  padding: 0.18rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .github-stat-value {
-  font-size: 1.55rem;
+  font-size: clamp(1.65rem, 2.8vw, 2rem);
   font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.025em;
   color: var(--text-color);
   font-variant-numeric: tabular-nums;
-  line-height: 1.1;
 }
 
 .github-stat-label {
+  margin-top: 0.15rem;
   font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-color);
+}
+
+.github-stat-meta {
+  font-size: 0.7rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+.github-stat--alltime {
+  color: #fff;
+  border-color: transparent;
+  background:
+    radial-gradient(120% 110% at 100% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 55%),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--primary-color) 88%, #000) 0%,
+      color-mix(in srgb, var(--secondary-color) 80%, #000) 100%
+    );
+  box-shadow: 0 18px 34px -22px color-mix(in srgb, var(--primary-color) 70%, transparent);
+}
+
+.github-stat--alltime:hover {
+  border-color: transparent;
+  box-shadow: 0 22px 38px -22px color-mix(in srgb, var(--primary-color) 78%, transparent);
+}
+
+.github-stat--alltime .github-stat-icon {
+  width: 36px;
+  height: 36px;
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.github-stat--alltime .github-stat-value {
+  font-size: clamp(2.1rem, 3.4vw, 2.55rem);
+  color: #fff;
+}
+
+.github-stat--alltime .github-stat-label {
+  color: #fff;
+}
+
+.github-stat--alltime .github-stat-meta {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* ==========================================================================
+   Shared cards + loading / error
+   ========================================================================== */
+
+.github-card {
+  border-radius: 20px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  box-shadow: 0 14px 36px -26px var(--shadow-color);
+}
+
+.github-state-card {
+  padding: 1.5rem;
+}
+
+.github-loading-label {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-size: 0.85rem;
   color: var(--text-color);
   opacity: 0.72;
 }
 
+.github-skeleton-grid {
+  display: flex;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.github-skeleton-week {
+  width: 11px;
+  height: 95px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  background: var(--border-color);
+  animation: githubPulse 1.4s ease-in-out infinite;
+}
+
+.github-error p {
+  margin: 0 0 0.85rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-color);
+}
+
+.github-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.github-retry {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--primary-color);
+  background: transparent;
+  color: var(--primary-text);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.github-retry:hover {
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.github-retry:focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Interactive heatmap
+   ========================================================================== */
+
+.github-heatmap-card {
+  padding: 1.2rem 1.3rem 1rem;
+}
+
+.github-panel-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.7rem;
+}
+
+.github-panel-kicker {
+  margin: 0 0 0.14rem;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--primary-text);
+}
+
+.github-panel-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text-color);
+}
+
+.github-panel-hint {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.github-heatmap-stage {
+  position: relative;
+}
+
 .github-heatmap-scroll {
   overflow-x: auto;
-  padding: 0.5rem 0 0.75rem;
+  padding: 0.25rem 0 0.55rem;
   scrollbar-width: thin;
 }
 
 .github-heatmap-inner {
-  min-width: 760px;
-  width: max-content;
+  width: 100%;
 }
 
 .github-months {
   display: grid;
-  grid-template-columns: repeat(53, 11px);
+  grid-template-columns: repeat(53, minmax(0, 1fr));
   column-gap: 3px;
   min-height: 16px;
   margin-bottom: 4px;
@@ -135,31 +428,40 @@
 }
 
 .github-heatmap {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(53, minmax(0, 1fr));
   gap: 3px;
+  width: 100%;
 }
 
 .github-week {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: repeat(7, auto);
   gap: 3px;
+  min-width: 0;
+  animation: githubWeekIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--week-index, 0) * 16ms);
 }
 
 .github-day {
-  width: 11px;
-  height: 11px;
-  border-radius: 2px;
-  background: var(--donut-bg);
-  border: 1px solid transparent;
   display: inline-block;
   flex-shrink: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: var(--donut-bg);
+  font: inherit;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
 .github-day-empty {
   background: transparent;
 }
 
-.github-day.level-0 { background: color-mix(in srgb, var(--donut-bg) 70%, transparent); }
+.github-day.level-0 { background: color-mix(in srgb, var(--donut-bg) 72%, transparent); }
 .github-day.level-1 { background: color-mix(in srgb, var(--secondary-color) 35%, var(--card-bg)); }
 .github-day.level-2 { background: color-mix(in srgb, var(--secondary-color) 60%, var(--card-bg)); }
 .github-day.level-3 { background: var(--secondary-color); }
@@ -169,220 +471,341 @@
   background: color-mix(in srgb, var(--secondary-color) 68%, #fff);
 }
 
+.github-day--button {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.github-day--button:hover {
+  z-index: 3;
+  transform: scale(1.28);
+  border-color: color-mix(in srgb, var(--text-color) 34%, transparent);
+  box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--primary-color) 55%, transparent);
+}
+
+.github-day--button:focus-visible {
+  z-index: 4;
+  outline: 2px solid var(--primary-text);
+  outline-offset: 2px;
+  transform: scale(1.16);
+}
+
+.github-day--button.is-pinned {
+  z-index: 4;
+  border-color: var(--card-bg);
+  box-shadow:
+    0 0 0 2px var(--card-bg),
+    0 0 0 4px var(--primary-text);
+  transform: scale(1.12);
+}
+
+.github-tooltip {
+  position: absolute;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.62rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--border-color) 68%, var(--primary-color) 32%);
+  background: var(--card-bg);
+  color: var(--text-color);
+  box-shadow:
+    0 14px 28px -14px var(--shadow-color),
+    0 4px 12px rgba(0, 0, 0, 0.12);
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: githubTooltipIn 0.14s ease both;
+}
+
+.github-tooltip-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+
+.github-tooltip-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.04rem;
+}
+
+.github-tooltip-date {
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-color);
+}
+
+.github-tooltip-count {
+  font-size: 0.66rem;
+  line-height: 1.25;
+  color: var(--text-secondary);
+}
+
+.github-day-readout {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  min-height: 40px;
+  margin: 0.1rem 0 0.55rem;
+  padding: 0.38rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--border-color) 76%, var(--primary-color) 24%);
+  background: color-mix(in srgb, var(--section-bg) 58%, var(--card-bg));
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--text-color);
+}
+
+.github-readout-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.github-readout-date {
+  font-weight: 700;
+}
+
+.github-readout-sep {
+  opacity: 0.45;
+}
+
+.github-readout-count {
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.github-readout-pin {
+  margin-left: 0.2rem;
+  padding: 0.12rem 0.42rem;
+  border-radius: 999px;
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 0.57rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.github-empty-note {
+  margin: 0.4rem 0 0.2rem;
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px dashed var(--border-color);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
 .github-legend {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 0.3rem;
+  margin-top: 0.3rem;
   font-size: 0.72rem;
   color: var(--text-color);
   opacity: 0.8;
-  margin-top: 0.4rem;
 }
 
-.github-loading-label {
-  display: block;
-  font-size: 0.85rem;
-  color: var(--text-color);
-  opacity: 0.72;
-  margin-bottom: 0.75rem;
+.github-legend .github-day {
+  width: 10px;
+  height: 10px;
 }
 
-.github-skeleton-grid {
+/* ==========================================================================
+   Derived activity highlights
+   ========================================================================== */
+
+.github-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.github-highlight {
   display: flex;
-  gap: 3px;
-  overflow: hidden;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.85rem 0.95rem;
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--card-bg) 92%, var(--section-bg));
+  box-shadow: 0 8px 20px -18px var(--shadow-color);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.github-skeleton-week {
-  width: 11px;
-  height: 95px;
-  border-radius: 2px;
-  background: var(--border-color);
-  animation: github-pulse 1.4s ease-in-out infinite;
+.github-highlight:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--primary-color) 30%, var(--border-color));
+  box-shadow: 0 14px 26px -20px var(--shadow-color);
 }
 
-@keyframes github-pulse {
+.github-highlight-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--primary-color) 18%, transparent);
+  background: color-mix(in srgb, var(--primary-color) 10%, var(--card-bg));
+  color: var(--primary-text);
+}
+
+.github-highlight:nth-child(2) .github-highlight-icon {
+  border-color: color-mix(in srgb, var(--secondary-color) 20%, transparent);
+  background: color-mix(in srgb, var(--secondary-color) 11%, var(--card-bg));
+  color: var(--secondary-text);
+}
+
+.github-highlight-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.07rem;
+  min-width: 0;
+}
+
+.github-highlight-label {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.github-highlight-value {
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text-color);
+  overflow-wrap: anywhere;
+}
+
+.github-highlight-detail {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Animations
+   ========================================================================== */
+
+@keyframes githubWeekIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes githubTooltipIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@keyframes githubPulse {
   0%, 100% { opacity: 0.45; }
   50% { opacity: 1; }
 }
 
-.github-error {
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 1rem;
-  color: var(--text-color);
-}
+/* ==========================================================================
+   Tablet adjustments
+   ========================================================================== */
 
-.github-error p {
-  margin: 0 0 0.75rem;
-  font-size: 0.9rem;
-}
-
-.github-error-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.github-retry {
-  min-height: 44px;
-  padding: 0.5rem 1rem;
-  border-radius: 10px;
-  border: 1px solid var(--primary-color);
-  background: transparent;
-  color: var(--primary-text, var(--primary-color));
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.github-retry:hover {
-  background: var(--primary-color);
-  color: #fff;
-}
-
-@media (max-width: 640px) {
-  .github-section {
-    padding: 2.5rem 0.75rem;
-  }
-
-  .github-subtitle {
-    font-size: 0.85rem;
-    margin-bottom: 1.15rem;
-  }
-
-  .github-card {
-    padding: 0.85rem;
-    border-radius: 14px;
-  }
-
-  .github-card-header {
-    margin-bottom: 0.75rem;
-    gap: 0.5rem;
-    align-items: center;
-    flex-wrap: nowrap;
-  }
-
-  .github-card-copy {
-    display: none;
-  }
-
-  .github-handle {
-    margin: 0;
-  }
-
-  .github-profile-link {
-    width: auto;
-    min-height: 44px;
-    padding: 0.4rem 0.75rem;
-    font-size: 0.78rem;
-  }
-
+@media (min-width: 768px) and (max-width: 940px) {
   .github-stats {
-    padding: 0.55rem 0 0.75rem;
-    gap: 0.75rem 1.25rem;
-  }
-
-  .github-stat-value {
-    font-size: 1.3rem;
-  }
-
-  .github-stat-label {
-    font-size: 0.75rem;
-  }
-
-  .github-heatmap-scroll {
-    overflow-x: visible;
-    padding: 0.35rem 0 0.55rem;
-  }
-
-  .github-heatmap-inner {
-    min-width: 0;
-    width: 100%;
-  }
-
-  .github-months {
-    display: none;
-  }
-
-  .github-heatmap {
-    justify-content: flex-start;
-    gap: 2px;
-  }
-
-  .github-week {
-    gap: 2px;
-  }
-
-  .github-week:nth-child(-n + 33) {
-    display: none;
-  }
-
-  .github-day {
-    width: 9px;
-    height: 9px;
-  }
-
-  .github-legend {
-    margin-top: 0.25rem;
-    font-size: 0.75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .github-skeleton-week {
-    animation: none;
-  }
-}
+/* ==========================================================================
+   Mobile — compact full dashboard
+   ========================================================================== */
 
-.github-profile-label-mobile {
-  display: none;
-}
-
-/* Final mobile cleanup — evenly distributed 20-week heatmap */
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .github-section {
-    padding: 2.25rem 0.75rem;
+    padding: 2.4rem 0 2.5rem;
+  }
+
+  .github-container {
+    padding: 0 1.05rem;
+  }
+
+  .github-heading-wrap {
+    margin-bottom: 1.05rem;
+  }
+
+  .github-eyebrow {
+    margin-bottom: 0.42rem;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.57rem;
   }
 
   .github-section-title {
-    font-size: 1.5rem;
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.32rem;
+    font-size: clamp(1.5rem, 7vw, 1.75rem);
   }
 
   .github-subtitle {
-    font-size: 0.82rem;
-    margin-bottom: 1rem;
+    max-width: 34ch;
+    font-size: 0.84rem;
+    line-height: 1.5;
   }
 
-  .github-card {
-    padding: 0.9rem 0.85rem;
-    border-radius: 14px;
+  .github-dashboard {
+    gap: 0.72rem;
   }
 
-  .github-card-header {
-    margin-bottom: 0.65rem;
+  .github-dashboard-header {
+    padding: 0 0.1rem;
     gap: 0.5rem;
-    align-items: center;
-    flex-wrap: nowrap;
-    justify-content: space-between;
+  }
+
+  .github-identity {
+    gap: 0.55rem;
+  }
+
+  .github-avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .github-handle {
+    margin: 0;
+    font-size: 0.92rem;
   }
 
   .github-card-copy {
     display: none;
   }
 
-  .github-handle {
-    margin: 0;
-    font-size: 0.95rem;
-  }
-
   .github-profile-link {
-    width: auto;
     min-height: 40px;
-    padding: 0.4rem 0.75rem;
-    font-size: 0.78rem;
-    border-radius: 10px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.76rem;
   }
 
   .github-profile-label-desktop {
@@ -394,34 +817,78 @@
   }
 
   .github-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
-    padding: 0.65rem 0 0.8rem;
-    border-top: 1px solid var(--border-color);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
   }
 
   .github-stat {
-    gap: 0.1rem;
+    min-height: 134px;
+    padding: 0.8rem 0.78rem 0.75rem;
+    border-radius: 16px;
+  }
+
+  .github-stat-head {
+    margin-bottom: 0.45rem;
+  }
+
+  .github-stat-icon,
+  .github-stat--alltime .github-stat-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
   }
 
   .github-stat-value {
-    font-size: 1.25rem;
+    font-size: 1.5rem;
+  }
+
+  .github-stat--alltime .github-stat-value {
+    font-size: 1.82rem;
   }
 
   .github-stat-label {
-    font-size: 0.72rem;
-    line-height: 1.25;
-    opacity: 0.72;
+    font-size: 0.74rem;
   }
 
-  .github-stat-label-more {
-    display: none;
+  .github-stat-meta {
+    font-size: 0.64rem;
+  }
+
+  .github-stat-tag {
+    padding: 0.16rem 0.4rem;
+    font-size: 0.54rem;
+  }
+
+  .github-heatmap-card {
+    padding: 0.9rem 0.85rem 0.8rem;
+    border-radius: 18px;
+  }
+
+  .github-panel-head {
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .github-panel-kicker {
+    margin-bottom: 0.06rem;
+    font-size: 0.57rem;
+  }
+
+  .github-panel-title {
+    font-size: 0.95rem;
+  }
+
+  .github-panel-hint {
+    max-width: 13ch;
+    font-size: 0.64rem;
+    line-height: 1.3;
   }
 
   .github-heatmap-scroll {
     overflow: visible;
-    padding: 0.15rem 0 0.35rem;
+    padding: 0.05rem 0 0.25rem;
   }
 
   .github-heatmap-inner {
@@ -460,7 +927,7 @@
 
   .github-legend {
     justify-content: center;
-    margin-top: 0.45rem;
+    margin-top: 0.42rem;
     font-size: 0.72rem;
     gap: 0.35rem;
   }
@@ -469,6 +936,91 @@
     width: 9px;
     height: 9px;
     aspect-ratio: auto;
-    flex-shrink: 0;
+  }
+
+  .github-day-readout {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    gap: 0.28rem;
+    min-height: 38px;
+    margin: 0.08rem 0 0.2rem;
+    padding: 0.34rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.76rem;
+    text-align: center;
+  }
+
+  .github-readout-dot {
+    width: 9px;
+    height: 9px;
+  }
+
+  .github-highlights {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .github-highlight {
+    gap: 0.65rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 14px;
+  }
+
+  .github-highlight-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .github-highlight-label {
+    font-size: 0.57rem;
+  }
+
+  .github-highlight-value {
+    font-size: 0.92rem;
+  }
+
+  .github-highlight-detail {
+    font-size: 0.68rem;
+  }
+
+  .github-state-card {
+    padding: 1rem;
+  }
+}
+
+/* ==========================================================================
+   Motion / touch preferences
+   ========================================================================== */
+
+@media (hover: none) {
+  .github-tooltip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .github-week,
+  .github-tooltip,
+  .github-skeleton-week {
+    animation: none !important;
+  }
+
+  .github-stat,
+  .github-highlight,
+  .github-day,
+  .github-profile-link,
+  .github-retry {
+    transition: none !important;
+  }
+
+  .github-stat:hover,
+  .github-highlight:hover,
+  .github-profile-link:hover,
+  .github-day--button:hover,
+  .github-day--button:focus-visible,
+  .github-day--button.is-pinned {
+    transform: none;
   }
 }
