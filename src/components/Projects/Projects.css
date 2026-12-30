@@ -3,7 +3,7 @@
    ============================================= */
 
 .projects-section {
-  padding: 5.5rem 0;
+  padding: 3rem 0 5rem;
   background: var(--section-bg);
   position: relative;
   overflow: hidden;
@@ -53,7 +53,7 @@
   text-align: center;
   font-size: clamp(1.9rem, 4vw, 2.6rem);
   font-weight: 800;
-  margin: 0 0 1rem;
+  margin: 0 0 0.65rem;
   color: var(--text-color);
   letter-spacing: -0.02em;
   position: relative;
@@ -64,7 +64,7 @@
   display: block;
   width: 64px;
   height: 3px;
-  margin: 0.9rem auto 0;
+  margin: 0.65rem auto 0;
   background: var(--primary-color);
   border-radius: 2px;
 }
@@ -75,8 +75,9 @@
 
 .projects-section-subtitle {
   text-align: center;
-  margin: 0 auto 2.25rem;
-  max-width: 62ch;
+  margin: 0 auto 1.6rem;
+  max-width: 760px;
+  padding: 0 1rem;
   font-size: 0.95rem;
   line-height: 1.55;
   color: var(--text-color);
