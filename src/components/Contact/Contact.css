@@ -861,34 +861,35 @@
 
 @media (min-width: 1024px) {
   .contact-section {
-    padding: clamp(2rem, 4.5vh, 3rem) 0;
+    padding: clamp(3.25rem, 6.5vh, 5rem) 0;
   }
 
   .contact-section .section-title {
-    font-size: clamp(1.8rem, 2.4vw, 2.15rem);
-    margin-bottom: 1.2rem;
+    font-size: clamp(2rem, 2.7vw, 2.4rem);
+    margin-bottom: 1.5rem;
   }
 
   .contact-container {
     max-width: 1080px;
     gap: 2.75rem;
-    align-items: flex-start;
+    align-items: stretch;
     margin: 0 auto;
   }
 
   .contact-info {
     flex: 0.95;
+    min-width: 0;
   }
 
   .contact-info h3 {
-    font-size: 1.35rem;
-    margin-bottom: 0.45rem;
+    font-size: 1.5rem;
+    margin-bottom: 0.55rem;
   }
 
   .contact-info p {
-    font-size: 0.88rem;
-    line-height: 1.5;
-    margin-bottom: 0.95rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin-bottom: 1.15rem;
   }
 
   .contact-items-wrapper {
@@ -897,31 +898,31 @@
 
   .contact-items-grid {
     grid-template-columns: 1fr;
-    gap: 0.4rem;
+    gap: 0.45rem;
   }
 
   .contact-item.social-link {
-    min-height: 50px;
-    padding: 0.45rem 0.6rem;
-    gap: 0.6rem;
+    min-height: 54px;
+    padding: 0.5rem 0.65rem;
+    gap: 0.65rem;
   }
 
   .contact-item-row {
-    min-height: 52px;
+    min-height: 54px;
   }
 
   .contact-item-link {
-    padding: 0.45rem 0.6rem;
-    gap: 0.6rem;
+    padding: 0.5rem 0.65rem;
+    gap: 0.65rem;
   }
 
   .contact-icon {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
   }
 
   .contact-text {
-    font-size: 0.84rem;
+    font-size: 0.88rem;
   }
 
   .contact-copy-btn {
@@ -930,30 +931,60 @@
     margin-right: 0.25rem;
   }
 
+  .contact-form-wrapper {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
   .contact-form {
-    padding: 1.25rem 1.35rem;
-    border-radius: 16px;
+    flex: 1;
+    height: 100%;
+    padding: 1.45rem 1.55rem;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .contact-form-wrapper .form-success-state {
+    flex: 1;
+    height: 100%;
+    justify-content: center;
+    padding: 1.8rem 1.5rem;
+    gap: 0.6rem;
   }
 
   .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.85rem;
+    gap: 0.9rem;
   }
 
   .form-group {
-    margin-bottom: 0.7rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .form-group--message {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .form-group--message textarea {
+    flex: 1;
   }
 
   .form-label {
-    font-size: 0.78rem;
-    margin-bottom: 0.22rem;
+    font-size: 0.8rem;
+    margin-bottom: 0.25rem;
   }
 
   .form-group input,
   .form-group textarea {
-    padding: 0.6rem 0.7rem;
-    font-size: 0.88rem;
+    padding: 0.7rem 0.8rem;
+    font-size: 0.9rem;
   }
 
   .form-group textarea {
@@ -965,25 +996,21 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.75rem;
-    margin-top: 0.15rem;
+    margin-top: auto;
+    padding-top: 0.15rem;
   }
 
   .send-button,
   .resume-button {
     margin-bottom: 0;
-    min-height: 44px;
-    padding: 0.65rem 0.8rem;
-    font-size: 0.86rem;
+    min-height: 46px;
+    padding: 0.7rem 0.85rem;
+    font-size: 0.9rem;
   }
 
   .form-submit-error {
     margin: 0.15rem 0 0.65rem;
     padding: 0.55rem 0.7rem;
     font-size: 0.8rem;
-  }
-
-  .form-success-state {
-    padding: 1.8rem 1.5rem;
-    gap: 0.6rem;
   }
 }

@@ -15,34 +15,60 @@ const FloatingChat = () => {
   const closeModal = useCallback(() => setModalOpen(false), []);
 
   useEffect(() => {
+    let rafId = null;
+
     const updateChatVisibility = () => {
       if (window.innerWidth > 768) {
         setShowChat(true);
+      } else {
+        const hero = document.getElementById('home');
+        const threshold = hero ? hero.offsetTop + hero.offsetHeight - 140 : 600;
+        setShowChat(window.scrollY > threshold);
+      }
+
+      const contactSection = document.getElementById('contact');
+      if (!contactSection) {
+        setContactVisible(false);
         return;
       }
-      const hero = document.getElementById('home');
-      const threshold = hero ? hero.offsetTop + hero.offsetHeight - 140 : 600;
-      setShowChat(window.scrollY > threshold);
+
+      const rect = contactSection.getBoundingClientRect();
+      const inContactSection = rect.top < window.innerHeight && rect.bottom > 0;
+      setContactVisible((prev) => (prev === inContactSection ? prev : inContactSection));
     };
+
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        updateChatVisibility();
+      });
+    };
+
+    const main = document.getElementById('main-content');
+    const mutationObserver =
+      main && typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(scheduleUpdate)
+        : null;
+    mutationObserver?.observe(main, { childList: true });
+
     updateChatVisibility();
-    window.addEventListener('scroll', updateChatVisibility, { passive: true });
-    window.addEventListener('resize', updateChatVisibility);
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    window.addEventListener('load', scheduleUpdate);
+
     return () => {
-      window.removeEventListener('scroll', updateChatVisibility);
-      window.removeEventListener('resize', updateChatVisibility);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      mutationObserver?.disconnect();
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('load', scheduleUpdate);
     };
   }, []);
 
   useEffect(() => {
-    const contactSection = document.getElementById('contact');
-    if (!contactSection || typeof IntersectionObserver === 'undefined') return undefined;
-    const observer = new IntersectionObserver(
-      ([entry]) => setContactVisible(entry.isIntersecting),
-      { rootMargin: '0px 0px -20% 0px', threshold: 0.05 }
-    );
-    observer.observe(contactSection);
-    return () => observer.disconnect();
-  }, []);
+    if (contactVisible) setShowTooltip(false);
+  }, [contactVisible]);
 
   return (
     <>

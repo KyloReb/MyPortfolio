@@ -104,7 +104,7 @@ const ContactForm = ({
         </div>
       </div>
 
-      <div className={fieldClass('message')}>
+      <div className={`${fieldClass('message')} form-group--message`}>
         <label htmlFor="contact-message" className="form-label">Message</label>
         <textarea
           id="contact-message"
