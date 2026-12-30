@@ -546,6 +546,14 @@
     color: var(--primary-text);
 }
 
+.modal-degree {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-color);
+    opacity: 0.88;
+}
+
 .modal-issuer {
     display: flex;
     align-items: center;

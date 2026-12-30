@@ -98,22 +98,65 @@ const Navbar = ({ darkMode }) => {
   }, []);
 
   useEffect(() => {
-    const sections = NAV_ITEMS
-      .map((item) => document.getElementById(item.id))
-      .filter(Boolean);
-    if (!sections.length || typeof IntersectionObserver === 'undefined') return undefined;
+    let rafId = null;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) setActiveSection(visible[0].target.id);
-      },
-      { rootMargin: '-35% 0px -55% 0px', threshold: [0, 0.25, 0.5, 0.75] }
-    );
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    const updateActiveSection = () => {
+      const sections = NAV_ITEMS
+        .map((item) => {
+          const el = document.getElementById(item.id);
+          if (!el) return null;
+          const top = el.getBoundingClientRect().top + window.scrollY;
+          return { id: item.id, top };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.top - b.top);
+
+      if (!sections.length) return;
+
+      const probeY = window.scrollY + window.innerHeight * 0.35;
+      let current = sections[0].id;
+      for (const section of sections) {
+        if (probeY >= section.top - 1) current = section.id;
+        else break;
+      }
+
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        const last = sections[sections.length - 1];
+        if (last?.id === 'contact') current = 'contact';
+      }
+
+      setActiveSection((prev) => (prev === current ? prev : current));
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        updateActiveSection();
+      });
+    };
+
+    const main = document.getElementById('main-content');
+    const mutationObserver =
+      main && typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(scheduleUpdate)
+        : null;
+    mutationObserver?.observe(main, { childList: true });
+
+    updateActiveSection();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    window.addEventListener('load', scheduleUpdate);
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      mutationObserver?.disconnect();
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('load', scheduleUpdate);
+    };
   }, []);
 
   useEffect(() => {
@@ -170,6 +213,7 @@ const Navbar = ({ darkMode }) => {
   }, [isMenuOpen, closeMenu]);
 
   const handleNavClick = (sectionId) => {
+    setActiveSection(sectionId);
     scrollToSection(sectionId);
     setIsMenuOpen(false);
   };

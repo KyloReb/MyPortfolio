@@ -212,7 +212,7 @@ const AwardsModal = React.memo(({
           <div className="modal-details">
             <div className="modal-header">
               <div className={`modal-badge ${isAward ? 'modal-badge--award' : 'modal-badge--verified'}`}>
-                {isAward ? 'Award' : (<><CheckIcon /> Verified</>)}
+                {item.featured ? 'Academic Honor' : isAward ? 'Award' : (<><CheckIcon /> Verified</>)}
               </div>
               <div className="modal-title-container">
                 <h3 id="award-modal-title" className="modal-title">
@@ -222,6 +222,9 @@ const AwardsModal = React.memo(({
                   <ExternalLinkIcon className="modal-title-icon" />
                 )}
               </div>
+              {item.degree && (
+                <p className="modal-degree">{item.degree}</p>
+              )}
             </div>
 
             <div className="modal-meta">

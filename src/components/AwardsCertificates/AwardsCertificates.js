@@ -105,6 +105,40 @@ const ItemMedia = ({ item }) => {
   );
 };
 
+const FeaturedHonor = ({ item, issuerCode, onOpen }) => (
+  <article className="honor-spotlight">
+    <div className="honor-medallion" aria-hidden="true">
+      <AwardIcon size={32} />
+    </div>
+
+    <div className="honor-copy">
+      <span className="honor-label">Academic Honor</span>
+      <h3 className="honor-title">{item.title}</h3>
+      {item.degree && <p className="honor-degree">{item.degree}</p>}
+      <p className="honor-meta">
+        <span className="issuer-code">{issuerCode}</span>
+        <span>{item.issuer}</span>
+        <span aria-hidden="true">·</span>
+        <span>{item.date}</span>
+      </p>
+      {item.description && <p className="honor-description">{item.description}</p>}
+    </div>
+
+    <div className="honor-side">
+      {item.gpa && (
+        <span className="honor-gpa">
+          <span className="honor-gpa-label">GPA</span>
+          {item.gpa}
+        </span>
+      )}
+      <button type="button" className="honor-details-btn" onClick={onOpen}>
+        Details
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </article>
+);
+
 const AwardsCertificates = () => {
   const [selectedItem, setSelectedItem] = useState(null);
   const [filter, setFilter] = useState('all');
@@ -136,10 +170,19 @@ const AwardsCertificates = () => {
     award: awardsCertificates.filter((item) => item.type === 'award').length,
   }), []);
 
+  const featuredAward = useMemo(
+    () => awardsCertificates.find((item) => item.featured) || null,
+    []
+  );
+  const showSpotlight = Boolean(featuredAward) && filter !== 'certificate';
+
   const displayedItems = useMemo(() => {
     let items = awardsCertificates;
     if (filter !== 'all') {
       items = items.filter((item) => item.type === filter);
+    }
+    if (featuredAward) {
+      items = items.filter((item) => item.id !== featuredAward.id);
     }
     const sorted = [...items];
     if (sortBy === 'alphabetical') {
@@ -148,7 +191,9 @@ const AwardsCertificates = () => {
       sorted.sort((a, b) => dateValue(b.date) - dateValue(a.date));
     }
     return sorted;
-  }, [filter, sortBy]);
+  }, [filter, sortBy, featuredAward]);
+
+  const visibleCount = displayedItems.length + (showSpotlight ? 1 : 0);
 
   const handleCloseModal = useCallback(() => setSelectedItem(null), []);
 
@@ -194,7 +239,7 @@ const AwardsCertificates = () => {
 
           <div className="awards-controls-right">
             <p className="certificates-count" aria-live="polite">
-              Showing {displayedItems.length} of {awardsCertificates.length}
+              Showing {visibleCount} of {awardsCertificates.length}
             </p>
             <div className="sort-container">
               <label htmlFor="sort-select" className="sort-label">Sort</label>
@@ -210,6 +255,14 @@ const AwardsCertificates = () => {
             </div>
           </div>
         </div>
+
+        {showSpotlight && featuredAward && (
+          <FeaturedHonor
+            item={featuredAward}
+            issuerCode={getIssuerCode(featuredAward.issuer)}
+            onOpen={() => setSelectedItem(featuredAward)}
+          />
+        )}
 
         <div className={`items-grid ${isInView ? 'animate-in' : ''}`}>
           {displayedItems.map((item, index) => {
