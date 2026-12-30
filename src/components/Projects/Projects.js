@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import { projects, projectFilters } from '../../data/projectsData';
 import { GitHubIcon } from './Icons';
 import { resolveImg } from './projectsConstants';
@@ -153,11 +153,105 @@ const Projects = () => {
   const [activeFilter, setActiveFilter] = useState('all');
   const [showAllMore, setShowAllMore] = useState(false);
   const [modalState, setModalState] = useState(null);
+  const [activeCompactIndex, setActiveCompactIndex] = useState(0);
+  const [isCompactView, setIsCompactView] = useState(() => (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(max-width: 767px)').matches
+  ));
+  const sideTrackRef = useRef(null);
+  const scrollRafRef = useRef(null);
 
   const featuredProjects = useMemo(() => projects.filter((p) => p.featured), []);
   const moreProjects = useMemo(() => projects.filter((p) => !p.featured), []);
   const leadProject = featuredProjects[0];
   const sideProjects = featuredProjects.slice(1);
+
+  const updateActiveCompact = useCallback(() => {
+    const track = sideTrackRef.current;
+    if (!track) return;
+
+    const cards = Array.from(track.querySelectorAll('.featured-compact'));
+    if (!cards.length) return;
+
+    if (track.scrollWidth <= track.clientWidth + 1) {
+      setActiveCompactIndex(0);
+      return;
+    }
+
+    const trackRect = track.getBoundingClientRect();
+    const trackCenter = trackRect.left + track.clientWidth / 2;
+    let closestIndex = 0;
+    let closestDistance = Infinity;
+
+    cards.forEach((card, index) => {
+      const cardRect = card.getBoundingClientRect();
+      const distance = Math.abs((cardRect.left + cardRect.width / 2) - trackCenter);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
+
+    setActiveCompactIndex((prev) => (prev === closestIndex ? prev : closestIndex));
+  }, []);
+
+  const handleSideScroll = useCallback(() => {
+    if (scrollRafRef.current !== null) return;
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      updateActiveCompact();
+    });
+  }, [updateActiveCompact]);
+
+  const goToCompactProject = useCallback((index) => {
+    const track = sideTrackRef.current;
+    const cards = track ? Array.from(track.querySelectorAll('.featured-compact')) : [];
+    const card = cards[index];
+    if (!track || !card) return;
+
+    const trackRect = track.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    const targetLeft = track.scrollLeft + (cardRect.left - trackRect.left);
+    const reduceMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    track.scrollTo({
+      left: targetLeft,
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    });
+    setActiveCompactIndex(index);
+  }, []);
+
+  useEffect(() => {
+    const track = sideTrackRef.current;
+    if (!track) return undefined;
+
+    const mediaQuery = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 767px)')
+      : null;
+
+    const syncLayout = () => {
+      setIsCompactView(mediaQuery ? mediaQuery.matches : false);
+      updateActiveCompact();
+    };
+
+    syncLayout();
+    track.addEventListener('scroll', handleSideScroll, { passive: true });
+    window.addEventListener('resize', syncLayout);
+    mediaQuery?.addEventListener?.('change', syncLayout);
+
+    return () => {
+      track.removeEventListener('scroll', handleSideScroll);
+      window.removeEventListener('resize', syncLayout);
+      mediaQuery?.removeEventListener?.('change', syncLayout);
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
+      }
+    };
+  }, [handleSideScroll, updateActiveCompact]);
 
   const filteredMoreProjects = useMemo(() => {
     if (activeFilter === 'all') return moreProjects;
@@ -207,7 +301,13 @@ const Projects = () => {
               onOpen={() => openModal(featuredProjects, 0)}
             />
           )}
-          <div className="featured-bento-side">
+          <div
+            ref={sideTrackRef}
+            className="featured-bento-side"
+            role={isCompactView && sideProjects.length > 1 ? 'region' : undefined}
+            aria-label={isCompactView && sideProjects.length > 1 ? 'More featured projects' : undefined}
+            tabIndex={isCompactView && sideProjects.length > 1 ? 0 : undefined}
+          >
             {sideProjects.map((project, index) => (
               <FeaturedCompactCard
                 key={project.id}
@@ -216,6 +316,30 @@ const Projects = () => {
               />
             ))}
           </div>
+
+          {sideProjects.length > 1 && (
+            <div className="featured-carousel-meta">
+              <div className="featured-carousel-dots" role="group" aria-label="Featured project slide navigation">
+                {sideProjects.map((project, index) => (
+                  <button
+                    key={project.id}
+                    type="button"
+                    className={`featured-carousel-dot ${activeCompactIndex === index ? 'active' : ''}`}
+                    onClick={() => goToCompactProject(index)}
+                    aria-label={`Show ${project.title}`}
+                    aria-current={activeCompactIndex === index ? 'true' : undefined}
+                  />
+                ))}
+              </div>
+              <span className="featured-carousel-hint" aria-hidden="true">
+                Swipe to explore
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="more-projects-header">
