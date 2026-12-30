@@ -71,10 +71,12 @@ const Navbar = ({ darkMode }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [scrolled, setScrolled] = useState(false);
+  const [isTucked, setIsTucked] = useState(false);
   const reduceMotion = useReducedMotion();
   const navRef = useRef(null);
   const menuRef = useRef(null);
   const menuButtonRef = useRef(null);
+  const lastScrollYRef = useRef(0);
 
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
@@ -96,6 +98,35 @@ const Navbar = ({ darkMode }) => {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  // Tuck the nav away while scrolling down through content; reveal on scroll up or focus.
+  useEffect(() => {
+    lastScrollYRef.current = window.scrollY;
+
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY);
+      const delta = y - lastScrollYRef.current;
+      lastScrollYRef.current = y;
+
+      if (y < 140) {
+        setIsTucked(false);
+        return;
+      }
+
+      if (delta > 8) {
+        setIsTucked(true);
+      } else if (delta < -8) {
+        setIsTucked(false);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (isMenuOpen) setIsTucked(false);
+  }, [isMenuOpen]);
 
   useEffect(() => {
     let rafId = null;
@@ -219,7 +250,12 @@ const Navbar = ({ darkMode }) => {
   };
 
   return (
-    <nav className={`navbar ${darkMode ? 'dark-mode' : ''} ${scrolled ? 'is-scrolled' : ''}`} aria-label="Primary" ref={navRef}>
+    <nav
+      className={`navbar ${darkMode ? 'dark-mode' : ''} ${scrolled ? 'is-scrolled' : ''} ${isTucked && !isMenuOpen ? 'is-tucked' : ''}`}
+      aria-label="Primary"
+      ref={navRef}
+      onFocusCapture={() => setIsTucked(false)}
+    >
       {isMobile ? (
         <>
           {isMenuOpen && (

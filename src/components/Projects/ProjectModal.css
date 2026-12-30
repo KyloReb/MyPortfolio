@@ -1,109 +1,188 @@
-/* =============================================
-   Project Modal – Overlay & Container
-   ============================================= */
+/* ProjectModal.css — Editorial case-study dossier (desktop) + bottom sheet (mobile) */
+
+/* ==========================================================================
+   Overlay + dialog shell
+   ========================================================================== */
 
 .project-modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 9999;
-  background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(8px);
+  z-index: 10040;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+  padding: 1.25rem;
+  background: rgba(18, 10, 12, 0.62);
+  -webkit-backdrop-filter: blur(10px) saturate(115%);
+  backdrop-filter: blur(10px) saturate(115%);
+  animation: projectOverlayIn 0.24s ease backwards;
+}
+
+.dark-mode .project-modal-overlay {
+  background: rgba(4, 3, 3, 0.78);
 }
 
 .project-modal-content {
-  background: var(--card-bg);
-  border-radius: 20px;
-  max-width: 860px;
-  width: 100%;
-  max-height: min(85vh, 600px);
   position: relative;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
   display: flex;
   flex-direction: column;
+  width: min(100%, 1040px);
+  max-height: min(88vh, 800px);
+  overflow: hidden;
+  color: var(--text-color);
+  background: var(--card-bg);
+  border: 1px solid color-mix(in srgb, var(--border-color) 70%, var(--primary-color) 30%);
+  border-radius: 24px;
+  box-shadow:
+    0 36px 80px -28px rgba(0, 0, 0, 0.6),
+    0 12px 28px rgba(0, 0, 0, 0.18);
+  outline: none;
+  animation: projectDialogIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
-/* --- Close Button --- */
+.dark-mode .project-modal-content {
+  border-color: color-mix(in srgb, var(--border-color) 66%, var(--primary-color) 34%);
+  box-shadow:
+    0 36px 88px -24px rgba(0, 0, 0, 0.9),
+    0 12px 28px rgba(0, 0, 0, 0.4);
+}
+
+.project-modal-sheet-bar {
+  display: none;
+}
 
 .project-modal-close {
   position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-  border: none;
-  color: white;
-  display: flex;
+  top: 1rem;
+  right: 1rem;
+  z-index: 20;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--border-color) 76%, var(--primary-color) 24%);
+  background: var(--card-bg);
+  color: var(--text-color);
   cursor: pointer;
-  z-index: 10;
-  transition: background 0.2s ease;
+  box-shadow: 0 8px 20px -10px var(--shadow-color);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
-.project-modal-close:hover { background: rgba(0, 0, 0, 0.7); }
-
-/* --- Inner Animated Wrapper --- */
-
-.project-modal-inner {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  width: 100%;
-  min-height: 0;
+.project-modal-close:hover {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #fff;
+  transform: scale(1.04);
 }
 
-/* --- Modal Body --- */
+.project-modal-close:active {
+  transform: scale(0.96);
+}
+
+/* ==========================================================================
+   Desktop — fixed showcase left, scrollable dossier right
+   ========================================================================== */
 
 .project-modal-body {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  max-height: min(85vh, 600px);
-  border-radius: 20px;
-  position: relative;
-  transition: transform 0.3s ease;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "stage header"
+    "stage scroll"
+    "stage footer";
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* --- Gallery Section --- */
+.project-modal-body.is-swiping {
+  transition: none;
+}
+
+/* --- Showcase stage --- */
+
+.project-modal-stage {
+  grid-area: stage;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+  padding: 1.5rem;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--primary-color) 14%, transparent) 0%, transparent 60%),
+    radial-gradient(100% 80% at 0% 100%, color-mix(in srgb, var(--secondary-color) 10%, transparent) 0%, transparent 62%),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--card-bg) 82%, var(--primary-color) 18%) 0%,
+      color-mix(in srgb, var(--card-bg) 88%, var(--secondary-color) 12%) 100%
+    );
+}
+
+.project-modal-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--text-color) 16%, transparent) 0.55px,
+    transparent 0.65px
+  );
+  background-size: 12px 12px;
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.dark-mode .project-modal-stage::before {
+  opacity: 0.16;
+}
 
 .project-modal-gallery {
-  flex: 0 0 300px;
   position: relative;
-  overflow: hidden;
-  background: var(--donut-bg);
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
   display: flex;
-  align-items: center;
-  min-height: 200px;
+  flex-direction: column;
 }
 
 .project-modal-counter {
   position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  z-index: 7;
-  padding: 0.3rem 0.7rem;
-  border-radius: 100px;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-  color: white;
-  font-size: 0.75rem;
-  font-weight: 600;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  padding: 0.32rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 8, 8, 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.3;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
-.project-modal-gallery-track {
+.project-modal-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.project-modal-track {
   display: flex;
-  transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
-  height: 100%;
   width: 100%;
+  height: 100%;
+  transition: transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .project-modal-slide {
@@ -113,156 +192,326 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0.1rem;
 }
 
-.project-modal-slide img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.project-modal-smart-image {
-  width: 100%;
-  height: 100%;
-}
-
-.project-modal-smart-image .project-modal-image-fallback {
-  min-height: 100%;
-}
-
-.project-modal-slide .project-modal-image-fallback {
-  width: 100%;
-  height: 100%;
-  min-height: 200px;
-}
-
-/* --- Gallery Nav Buttons --- */
-
-.modal-gallery-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-  border: none;
-  color: white;
+.project-modal-slide .project-modal-smart-image {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  z-index: 5;
-  transition: all 0.2s ease;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+.project-modal-slide .smart-image-img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow:
+    0 22px 46px -24px rgba(0, 0, 0, 0.55),
+    0 4px 12px rgba(0, 0, 0, 0.14);
   opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
-.project-modal-gallery:hover .modal-gallery-btn { opacity: 1; }
-
-.modal-gallery-btn:hover {
-  background: rgba(0, 0, 0, 0.7);
-  transform: translateY(-50%) scale(1.1);
+.project-modal-slide .smart-image-img.is-loaded {
+  opacity: 1;
 }
 
-.modal-gallery-prev { left: 0.75rem; }
-.modal-gallery-next { right: 0.75rem; }
-
-/* --- Gallery Dots --- */
-
-.modal-gallery-dots {
-  position: absolute;
-  bottom: 0.75rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 0.4rem;
-  z-index: 5;
-}
-
-.modal-gallery-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.5);
-  cursor: pointer;
-  transition: all 0.25s ease;
-  padding: 0;
-}
-
-.modal-gallery-dot.active {
-  background: white;
-  transform: scale(1.3);
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
-}
-
-/* --- Info Section --- */
-
-.project-modal-info {
-  flex: 0 0 45%;
-  padding: 1.5rem;
+.project-modal-image-fallback {
+  position: relative;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  height: 100%;
+  padding: 1rem;
+  overflow: hidden;
+  text-align: center;
+  color: #fff;
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--primary-color) 88%, #000) 0%,
+    color-mix(in srgb, var(--secondary-color) 82%, #000) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 20px 40px -24px rgba(0, 0, 0, 0.5);
+}
+
+.project-modal-fallback-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.13);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.project-modal-fallback-title {
+  max-width: 24ch;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.project-modal-fallback-note {
+  font-size: 0.78rem;
+  opacity: 0.82;
+}
+
+.project-modal-shot-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 9, 9, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.project-modal-shot-btn:hover {
+  background: rgba(12, 9, 9, 0.82);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.project-modal-shot-btn.prev {
+  left: 0.35rem;
+}
+
+.project-modal-shot-btn.next {
+  right: 0.35rem;
+}
+
+.project-modal-thumbs {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.45rem;
+  padding: 0.1rem 0.05rem 0.15rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.project-modal-thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.project-modal-thumb {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 38px;
+  padding: 2px;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.16);
+  opacity: 0.68;
+  cursor: pointer;
+  transition: opacity 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.project-modal-thumb:hover {
+  opacity: 1;
+}
+
+.project-modal-thumb.active {
+  opacity: 1;
+  border-color: var(--primary-text);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color) 24%, transparent);
+}
+
+.project-modal-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 5px;
+  background: #fff;
+}
+
+/* --- Header --- */
+
+.project-modal-header {
+  grid-area: header;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.42rem;
+  min-width: 0;
+  padding: 2rem 4.25rem 0.85rem 2rem;
+}
+
+.project-modal-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.project-modal-category,
+.project-modal-featured {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.project-modal-category {
+  border: 1px solid color-mix(in srgb, var(--primary-color) 24%, transparent);
+  background: color-mix(in srgb, var(--primary-color) 10%, var(--card-bg));
+  color: var(--primary-text);
+}
+
+.project-modal-featured {
+  border: 1px solid color-mix(in srgb, var(--secondary-color) 28%, transparent);
+  background: color-mix(in srgb, var(--secondary-color) 12%, var(--card-bg));
+  color: var(--secondary-text);
 }
 
 .project-modal-title {
-  font-size: 1.3rem;
-  font-weight: 700;
+  margin: 0;
+  font-size: clamp(1.48rem, 2.1vw, 1.8rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.022em;
   color: var(--text-color);
-  margin: 0 0 0.75rem;
-  line-height: 1.3;
 }
 
-.project-modal-desc {
-  font-size: 0.92rem;
-  line-height: 1.6;
+.project-modal-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.12rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
   color: var(--text-color);
-  opacity: 0.88;
-  margin: 0 0 1rem;
+}
+
+.project-case-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--secondary-color) 26%, transparent);
+  background: color-mix(in srgb, var(--secondary-color) 14%, var(--card-bg));
+  color: var(--secondary-text);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* --- Scrollable dossier body --- */
+
+.project-modal-scroll {
+  grid-area: scroll;
+  min-height: 0;
+  padding: 0 2rem 1.1rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--primary-color) 38%, transparent) transparent;
+  overscroll-behavior: contain;
+  animation: projectContentIn 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.project-modal-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.project-modal-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary-color) 34%, transparent);
+}
+
+.project-modal-scroll:focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: -3px;
+  border-radius: 6px;
 }
 
 .project-case-study {
   display: flex;
   flex-direction: column;
+  gap: 1.05rem;
+}
+
+.project-case-section {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: start;
   gap: 0.7rem;
-  margin-bottom: 1rem;
 }
 
-.project-case-role {
-  margin: 0;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--text-color);
-}
-
-.project-case-label {
-  display: inline-block;
-  margin-right: 0.5rem;
-  padding: 0.12rem 0.45rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--secondary-color) 14%, var(--card-bg));
-  color: var(--secondary-text);
-  font-size: 0.68rem;
-  text-transform: uppercase;
+.project-case-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--primary-color) 22%, transparent);
+  background: color-mix(in srgb, var(--primary-color) 10%, var(--card-bg));
+  color: var(--primary-text);
+  font-size: 0.63rem;
+  font-weight: 800;
+  line-height: 1;
   letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
-.project-case-section h4 {
-  margin: 0 0 0.18rem;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+.project-case-body h4 {
+  margin: 0.1rem 0 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--primary-text);
 }
 
-.project-case-section p {
+.project-case-body p {
   margin: 0;
-  font-size: 0.87rem;
-  line-height: 1.55;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--text-color);
+  opacity: 0.9;
+}
+
+.project-modal-desc {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.7;
   color: var(--text-color);
   opacity: 0.9;
 }
@@ -271,90 +520,525 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+  margin-top: 1.15rem;
+}
+
+.project-modal-tags .project-tag {
+  padding: 0.32rem 0.64rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--border-color) 80%, transparent);
+  background: var(--tag-bg);
+  color: var(--tag-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* --- Footer actions --- */
+
+.project-modal-footer {
+  grid-area: footer;
+  display: flex;
   align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 2rem 1.45rem;
+  border-top: 1px solid color-mix(in srgb, var(--border-color) 76%, transparent);
+  background: var(--card-bg);
+}
+
+.project-modal-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.project-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--border-color) 78%, var(--text-color) 22%);
+  background: transparent;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.project-nav-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary-color) 8%, transparent);
+  border-color: color-mix(in srgb, var(--primary-color) 45%, var(--border-color));
+  color: var(--primary-text);
+}
+
+.project-nav-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.project-nav-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
 }
 
 .project-modal-github {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: center;
+  gap: 0.4rem;
   min-height: 44px;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  background: var(--primary-color);
-  color: white;
-  text-decoration: none;
-  transition: opacity 0.2s ease;
   margin-left: auto;
+  padding: 0.6rem 0.95rem;
+  border-radius: 11px;
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: filter 0.2s ease, transform 0.2s ease;
 }
 
 .project-modal-github:hover {
-  opacity: 0.85;
+  filter: brightness(1.08);
   transform: translateY(-1px);
 }
 
-/* --- Project-Level Navigation Arrows --- */
-
-.project-modal-nav {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-  z-index: 6;
+.project-modal-github:active {
+  transform: scale(0.97);
 }
 
-.project-modal-nav-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  color: var(--text-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  pointer-events: auto;
-  transition: all 0.25s ease;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+.project-modal-close:focus-visible,
+.project-modal-shot-btn:focus-visible,
+.project-modal-thumb:focus-visible,
+.project-nav-btn:focus-visible,
+.project-modal-github:focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 2px;
 }
 
-.project-modal-nav-btn:hover {
-  background: var(--primary-color);
-  border-color: var(--primary-color);
-  color: white;
-  transform: translateY(-50%) scale(1.08);
-  box-shadow: 0 6px 24px color-mix(in srgb, var(--primary-color) 30%, transparent);
+/* ==========================================================================
+   Animations
+   ========================================================================== */
+
+@keyframes projectOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.project-modal-nav-btn.prev { left: -1.5rem; }
-.project-modal-nav-btn.next { right: -1.5rem; }
-
-/* =============================================
-   Responsive – Mobile
-   ============================================= */
-
-@media (max-width: 768px) {
-  .project-modal-overlay { padding: 1rem; align-items: center; }
-  .project-modal-content { max-height: 85vh; border-radius: 20px; max-width: 90vw; }
-  .project-modal-body { flex-direction: column; max-height: 85vh; border-radius: 20px; }
-  .project-modal-gallery { flex: 0 0 auto; height: 220px; min-height: 220px; }
-  .project-modal-info { flex: 1; overflow-y: auto; padding: 1.25rem; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); min-height: 0; }
-  .modal-gallery-btn { opacity: 1; }
-  .project-modal-nav-btn { display: none; }
+@keyframes projectDialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-/* =============================================
-   Dark Mode Overrides
-   ============================================= */
+@keyframes projectSheetIn {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
 
-[data-theme="dark"] .project-modal-content {
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+@keyframes projectContentIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   Tablet — centered single-column card
+   ========================================================================== */
+
+@media (max-width: 1023px) {
+  .project-modal-overlay {
+    padding: 1rem;
+  }
+
+  .project-modal-content {
+    width: min(100%, 720px);
+    max-height: min(90vh, 900px);
+    border-radius: 22px;
+  }
+
+  .project-modal-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .project-modal-header {
+    order: 1;
+    flex-shrink: 0;
+    padding: 1.35rem 4.15rem 0.75rem 1.35rem;
+  }
+
+  .project-modal-title {
+    font-size: clamp(1.35rem, 2.8vw, 1.6rem);
+  }
+
+  .project-modal-stage {
+    order: 2;
+    flex: 0 0 auto;
+    height: 280px;
+    margin: 0 1.35rem;
+    padding: 0.9rem;
+    gap: 0.55rem;
+    border-radius: 18px;
+  }
+
+  .project-modal-scroll {
+    order: 3;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.95rem 1.35rem 0.85rem;
+  }
+
+  .project-modal-footer {
+    order: 4;
+    flex-shrink: 0;
+    padding: 0.85rem 1.35rem 1.15rem;
+  }
+}
+
+/* ==========================================================================
+   Mobile — native bottom sheet
+   ========================================================================== */
+
+@media (max-width: 767px) {
+  .project-modal-overlay {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    background: rgba(18, 10, 12, 0.58);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+  }
+
+  .dark-mode .project-modal-overlay {
+    background: rgba(4, 3, 3, 0.72);
+  }
+
+  .project-modal-content {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 24px 24px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    transform: translateY(var(--project-drag-y, 0px));
+    animation: projectSheetIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+  }
+
+  .project-modal-content.is-dragging {
+    transition: none;
+  }
+
+  .project-modal-sheet-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    height: 34px;
+    padding-top: 0.55rem;
+    background: var(--card-bg);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .project-modal-sheet-bar:active {
+    cursor: grabbing;
+  }
+
+  .project-modal-sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text-color) 24%, transparent);
+  }
+
+  .project-modal-close {
+    top: 0.38rem;
+    right: 0.9rem;
+  }
+
+  .project-modal-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .project-modal-header {
+    order: 1;
+    flex-shrink: 0;
+    gap: 0.34rem;
+    padding: 0.28rem 3.95rem 0.65rem 1.1rem;
+  }
+
+  .project-modal-category,
+  .project-modal-featured {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.58rem;
+  }
+
+  .project-modal-title {
+    font-size: clamp(1.25rem, 5.6vw, 1.42rem);
+    line-height: 1.18;
+  }
+
+  .project-modal-role {
+    margin-top: 0.06rem;
+    font-size: 0.76rem;
+  }
+
+  .project-case-label {
+    padding: 0.11rem 0.4rem;
+    font-size: 0.56rem;
+  }
+
+  .project-modal-stage {
+    order: 2;
+    flex: 0 0 auto;
+    height: clamp(150px, 25vh, 220px);
+    margin: 0 1.05rem;
+    padding: 0.65rem 0.8rem 0.7rem;
+    gap: 0.45rem;
+    border-radius: 18px;
+  }
+
+  .project-modal-counter {
+    padding: 0.26rem 0.52rem;
+    font-size: 0.62rem;
+  }
+
+  .project-modal-image-fallback {
+    gap: 0.35rem;
+    padding: 0.7rem;
+    border-radius: 13px;
+  }
+
+  .project-modal-fallback-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    font-size: 0.88rem;
+  }
+
+  .project-modal-fallback-title {
+    font-size: 0.9rem;
+    line-height: 1.25;
+  }
+
+  .project-modal-fallback-note {
+    font-size: 0.7rem;
+  }
+
+  .project-modal-shot-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .project-modal-shot-btn.prev {
+    left: 0.2rem;
+  }
+
+  .project-modal-shot-btn.next {
+    right: 0.2rem;
+  }
+
+  .project-modal-thumb {
+    width: 50px;
+    height: 34px;
+  }
+
+  .project-modal-scroll {
+    order: 3;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.82rem 1.1rem 0.75rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .project-case-study {
+    gap: 0.9rem;
+  }
+
+  .project-case-section {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+
+  .project-case-number {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    font-size: 0.59rem;
+  }
+
+  .project-case-body h4 {
+    margin-top: 0.08rem;
+    font-size: 0.68rem;
+  }
+
+  .project-case-body p {
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .project-modal-desc {
+    font-size: 0.86rem;
+    line-height: 1.62;
+  }
+
+  .project-modal-tags {
+    gap: 0.34rem;
+    margin-top: 0.95rem;
+  }
+
+  .project-modal-tags .project-tag {
+    padding: 0.28rem 0.56rem;
+    font-size: 0.68rem;
+  }
+
+  /* Fixed single-row action footer below the scroll area */
+  .project-modal-footer {
+    order: 4;
+    flex-shrink: 0;
+    gap: 0.55rem;
+    padding: 0.68rem 1.05rem calc(0.72rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid color-mix(in srgb, var(--border-color) 76%, transparent);
+    background: var(--card-bg);
+    box-shadow: 0 -10px 22px -20px var(--shadow-color);
+  }
+
+  .project-modal-github {
+    order: -1;
+    flex: 1;
+    margin-left: 0;
+    min-height: 48px;
+    padding: 0.65rem 0.7rem;
+    border-radius: 12px;
+    font-size: 0.82rem;
+  }
+
+  .project-modal-nav {
+    order: 1;
+    gap: 0.45rem;
+  }
+
+  .project-nav-btn {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 12px;
+  }
+
+  .project-nav-btn span {
+    display: none;
+  }
+
+  .project-modal-footer--no-repo .project-modal-nav {
+    width: 100%;
+  }
+
+  .project-modal-footer--no-repo .project-nav-btn {
+    flex: 1;
+    width: auto;
+    padding: 0.55rem 0.7rem;
+  }
+
+  .project-modal-footer--no-repo .project-nav-btn span {
+    display: inline;
+  }
+}
+
+/* Extra-small phones */
+@media (max-width: 350px) {
+  .project-modal-header {
+    padding-left: 0.85rem;
+    padding-right: 3.6rem;
+  }
+
+  .project-modal-stage {
+    margin: 0 0.85rem;
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+  }
+
+  .project-modal-scroll {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+
+  .project-modal-footer {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+    gap: 0.45rem;
+  }
+
+  .project-nav-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ==========================================================================
+   Reduced motion / high contrast
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .project-modal-overlay,
+  .project-modal-content,
+  .project-modal-close,
+  .project-modal-shot-btn,
+  .project-modal-thumb,
+  .project-nav-btn,
+  .project-modal-github,
+  .project-modal-track,
+  .project-modal-body,
+  .project-modal-scroll,
+  .project-modal-slide .smart-image-img {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (prefers-contrast: high) {
+  .project-modal-content {
+    border: 2px solid;
+  }
+
+  .project-nav-btn,
+  .project-modal-github,
+  .project-modal-close {
+    border-width: 2px;
+  }
 }

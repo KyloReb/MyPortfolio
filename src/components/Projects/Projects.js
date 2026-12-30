@@ -34,11 +34,22 @@ const FeaturedLeadCard = ({ project, onOpen }) => {
   const study = project.caseStudy;
   return (
     <article className="featured-lead">
+      {project.github && (
+        <a
+          href={project.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="featured-lead-repo"
+          aria-label={`View ${project.title} source code on GitHub`}
+        >
+          <GitHubIcon size={15} />
+        </a>
+      )}
       <button
         type="button"
         className="featured-lead-media"
         onClick={onOpen}
-        aria-label={`Read case study for ${project.title}`}
+        aria-label={`View details for ${project.title}`}
       >
         <div className="project-image">
           <ProjectImage
@@ -52,18 +63,6 @@ const FeaturedLeadCard = ({ project, onOpen }) => {
       <div className="featured-lead-content">
         <div className="featured-lead-meta">
           <span className="featured-badge">Featured project</span>
-          {project.github && (
-            <a
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="featured-repo-link"
-              aria-label={`View ${project.title} source code on GitHub`}
-            >
-              <GitHubIcon size={16} />
-              View code
-            </a>
-          )}
         </div>
         <h3 className="featured-lead-title">
           <button type="button" className="featured-title-button" onClick={onOpen}>
@@ -80,9 +79,9 @@ const FeaturedLeadCard = ({ project, onOpen }) => {
           type="button"
           className="featured-lead-cta"
           onClick={onOpen}
-          aria-label={`Read case study for ${project.title}`}
+          aria-label={`Read more about ${project.title}`}
         >
-          Read case study
+          Read more
           <span aria-hidden="true">→</span>
         </button>
       </div>
@@ -98,7 +97,7 @@ const FeaturedCompactCard = ({ project, onOpen }) => {
         type="button"
         className="featured-compact-media"
         onClick={onOpen}
-        aria-label={`Read case study for ${project.title}`}
+        aria-label={`View details for ${project.title}`}
       >
         <div className="project-image">
           <ProjectImage
@@ -139,9 +138,9 @@ const FeaturedCompactCard = ({ project, onOpen }) => {
             type="button"
             className="featured-compact-cta"
             onClick={onOpen}
-            aria-label={`Read case study for ${project.title}`}
+            aria-label={`Read more about ${project.title}`}
           >
-            Case study
+            Read more
             <span aria-hidden="true">→</span>
           </button>
         </div>
