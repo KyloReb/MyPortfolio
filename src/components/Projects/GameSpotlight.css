@@ -37,6 +37,19 @@
   pointer-events: none;
 }
 
+.game-spotlight-bg-media {
+  position: absolute;
+  inset: 0;
+  display: block;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.game-spotlight-bg-media.is-ready {
+  opacity: 1;
+  visibility: visible;
+}
+
 .game-spotlight-backdrop img {
   position: absolute;
   inset: 0;
@@ -44,36 +57,37 @@
   height: 100%;
   object-fit: cover;
   object-position: center 34%;
-  opacity: 0.42;
-  filter: saturate(0.88) contrast(0.95);
-  transform: scale(1.04);
-}
-
-.game-spotlight-bg-gif {
-  animation: spotlightBackdropFade 0.6s ease both;
+  opacity: 0.36;
+  -webkit-mask-image: radial-gradient(88% 125% at 50% 46%, #000 0%, rgba(0, 0, 0, 0.9) 48%, transparent 94%);
+  mask-image: radial-gradient(88% 125% at 50% 46%, #000 0%, rgba(0, 0, 0, 0.9) 48%, transparent 94%);
 }
 
 .game-spotlight-bg-shade {
   position: absolute;
   inset: 0;
   background:
+    radial-gradient(
+      60% 90% at 12% 8%,
+      color-mix(in srgb, var(--secondary-color) 14%, transparent) 0%,
+      transparent 62%
+    ),
+    radial-gradient(
+      55% 85% at 92% 92%,
+      color-mix(in srgb, var(--primary-color) 16%, transparent) 0%,
+      transparent 60%
+    ),
     linear-gradient(
       90deg,
-      color-mix(in srgb, var(--card-bg) 84%, transparent) 0%,
-      color-mix(in srgb, var(--card-bg) 66%, transparent) 48%,
+      color-mix(in srgb, var(--card-bg) 86%, transparent) 0%,
+      color-mix(in srgb, var(--card-bg) 64%, transparent) 48%,
       color-mix(in srgb, var(--card-bg) 80%, transparent) 100%
     ),
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--card-bg) 55%, transparent) 0%,
-      transparent 32%,
-      color-mix(in srgb, var(--card-bg) 68%, transparent) 100%
+      color-mix(in srgb, var(--card-bg) 52%, transparent) 0%,
+      transparent 34%,
+      color-mix(in srgb, var(--card-bg) 66%, transparent) 100%
     );
-}
-
-@keyframes spotlightBackdropFade {
-  from { opacity: 0; }
-  to { opacity: 0.42; }
 }
 
 .game-spotlight-band::before {
@@ -588,12 +602,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .game-spotlight-bg-gif {
+  .game-spotlight-bg-media {
     display: none;
-  }
-
-  .game-spotlight-backdrop img {
-    animation: none !important;
   }
 
   .game-spotlight-preview-video,

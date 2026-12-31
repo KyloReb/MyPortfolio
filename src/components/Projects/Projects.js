@@ -39,10 +39,12 @@ const ProjectImage = ({ src, alt, title }) => {
   );
 };
 
-const SpotlightBackdrop = ({ gifSrc, posterSrc }) => {
+const SpotlightBackdrop = ({ webpSrc, gifSrc, posterSrc }) => {
   const backdropRef = useRef(null);
   const [canAnimate, setCanAnimate] = useState(false);
-  const [showGif, setShowGif] = useState(false);
+  const [showAnimation, setShowAnimation] = useState(false);
+  const [animationLoaded, setAnimationLoaded] = useState(false);
+  const [animationError, setAnimationError] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -61,7 +63,7 @@ const SpotlightBackdrop = ({ gifSrc, posterSrc }) => {
         ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
       const reduceMotion = Boolean(reduceQuery?.matches);
       const isDesktop = desktopQuery ? desktopQuery.matches : true;
-      setCanAnimate(Boolean(gifSrc) && isDesktop && !reduceMotion && !constrained);
+      setCanAnimate(Boolean(webpSrc || gifSrc) && isDesktop && !reduceMotion && !constrained);
     };
 
     syncPreference();
@@ -72,11 +74,11 @@ const SpotlightBackdrop = ({ gifSrc, posterSrc }) => {
       reduceQuery?.removeEventListener?.('change', syncPreference);
       desktopQuery?.removeEventListener?.('change', syncPreference);
     };
-  }, [gifSrc]);
+  }, [webpSrc, gifSrc]);
 
   useEffect(() => {
     if (!canAnimate) {
-      setShowGif(false);
+      setShowAnimation(false);
       return undefined;
     }
 
@@ -84,34 +86,49 @@ const SpotlightBackdrop = ({ gifSrc, posterSrc }) => {
     if (!node) return undefined;
 
     if (typeof IntersectionObserver === 'undefined') {
-      setShowGif(true);
+      setShowAnimation(true);
       return undefined;
     }
 
     const observer = new IntersectionObserver(
-      ([entry]) => setShowGif(entry.isIntersecting),
-      { rootMargin: '200px 0px', threshold: 0.01 }
+      ([entry]) => setShowAnimation(entry.isIntersecting),
+      { rootMargin: '350px 0px', threshold: 0.01 }
     );
     observer.observe(node);
     return () => observer.disconnect();
   }, [canAnimate]);
 
+  useEffect(() => {
+    if (!showAnimation) {
+      setAnimationLoaded(false);
+      setAnimationError(false);
+    }
+  }, [showAnimation]);
+
+  const animationActive = canAnimate && showAnimation && !animationError;
+
   return (
     <div ref={backdropRef} className="game-spotlight-backdrop" aria-hidden="true">
-      <img
-        className="game-spotlight-bg-poster"
-        src={posterSrc}
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
-      {showGif && gifSrc && (
+      {!animationLoaded && (
         <img
-          className="game-spotlight-bg-gif"
-          src={gifSrc}
+          className="game-spotlight-bg-poster"
+          src={posterSrc}
           alt=""
+          loading="lazy"
           decoding="async"
         />
+      )}
+      {animationActive && (
+        <picture className={`game-spotlight-bg-media ${animationLoaded ? 'is-ready' : ''}`}>
+          {webpSrc && <source srcSet={webpSrc} type="image/webp" />}
+          <img
+            src={gifSrc || webpSrc}
+            alt=""
+            decoding="async"
+            onLoad={() => setAnimationLoaded(true)}
+            onError={() => setAnimationError(true)}
+          />
+        </picture>
       )}
       <span className="game-spotlight-bg-shade" />
     </div>
@@ -711,7 +728,16 @@ const Projects = () => {
       {trailerProject && (
         <div id="game-spotlight" className="game-spotlight-band">
           <SpotlightBackdrop
-            gifSrc={trailerProject.trailer.backgroundGif ? resolveImg(trailerProject.trailer.backgroundGif) : ''}
+            webpSrc={
+              trailerProject.trailer.backgroundAnimation?.webp
+                ? resolveImg(trailerProject.trailer.backgroundAnimation.webp)
+                : ''
+            }
+            gifSrc={
+              trailerProject.trailer.backgroundAnimation?.gif
+                ? resolveImg(trailerProject.trailer.backgroundAnimation.gif)
+                : ''
+            }
             posterSrc={resolveImg(trailerProject.trailer.poster)}
           />
           <div className="game-spotlight-inner">
