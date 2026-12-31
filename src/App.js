@@ -8,7 +8,7 @@ import Hero from './components/Hero/Hero';
 import Footer from './components/Footer/Footer';
 import FloatingChat from './components/FloatingChat/FloatingChat';
 import BackToTop from './components/shared/BackToTop';
-import DelayedSkeleton from './components/shared/DelayedSkeleton';
+import DeferredSection from './components/shared/DeferredSection';
 import {
   ProjectsSkeleton,
   ExperienceSkeleton,
@@ -46,24 +46,36 @@ function App() {
           toggleDarkMode={toggleDarkMode}
           githubContributions={githubContributions}
         />
-        <Suspense fallback={<DelayedSkeleton><ProjectsSkeleton /></DelayedSkeleton>}>
-          <Projects />
-        </Suspense>
-        <Suspense fallback={<DelayedSkeleton><ExperienceSkeleton /></DelayedSkeleton>}>
-          <WorkExperience />
-        </Suspense>
-        <Suspense fallback={<DelayedSkeleton><SkillsSkeleton /></DelayedSkeleton>}>
-          <Skills />
-        </Suspense>
-        <Suspense fallback={<DelayedSkeleton><GitHubContributionsSkeleton /></DelayedSkeleton>}>
-          <GitHubContributions github={githubContributions} />
-        </Suspense>
-        <Suspense fallback={<DelayedSkeleton><AwardsSkeleton /></DelayedSkeleton>}>
-          <AwardsCertificates />
-        </Suspense>
-        <Suspense fallback={<DelayedSkeleton><ContactSkeleton /></DelayedSkeleton>}>
-          <Contact />
-        </Suspense>
+        <DeferredSection id="projects" placeholder={<ProjectsSkeleton />}>
+          <Suspense fallback={<ProjectsSkeleton />}>
+            <Projects />
+          </Suspense>
+        </DeferredSection>
+        <DeferredSection id="experience" placeholder={<ExperienceSkeleton />}>
+          <Suspense fallback={<ExperienceSkeleton />}>
+            <WorkExperience />
+          </Suspense>
+        </DeferredSection>
+        <DeferredSection id="skills" placeholder={<SkillsSkeleton />}>
+          <Suspense fallback={<SkillsSkeleton />}>
+            <Skills />
+          </Suspense>
+        </DeferredSection>
+        <DeferredSection id="github" placeholder={<GitHubContributionsSkeleton />}>
+          <Suspense fallback={<GitHubContributionsSkeleton />}>
+            <GitHubContributions github={githubContributions} />
+          </Suspense>
+        </DeferredSection>
+        <DeferredSection id="awards-certificates" placeholder={<AwardsSkeleton />}>
+          <Suspense fallback={<AwardsSkeleton />}>
+            <AwardsCertificates />
+          </Suspense>
+        </DeferredSection>
+        <DeferredSection id="contact" placeholder={<ContactSkeleton />}>
+          <Suspense fallback={<ContactSkeleton />}>
+            <Contact />
+          </Suspense>
+        </DeferredSection>
       </main>
       <Footer />
       <FloatingChat />

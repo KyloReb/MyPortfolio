@@ -15,3 +15,14 @@ root.render(
 // to log results (for example: reportWebVitals(console.log))
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
 reportWebVitals();
+
+if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    const swUrl = `${process.env.PUBLIC_URL}/sw.js`;
+    navigator.serviceWorker
+      .register(swUrl, { updateViaCache: 'none' })
+      .catch(() => {
+        // Service worker support is an enhancement; failures are non-fatal.
+      });
+  });
+}

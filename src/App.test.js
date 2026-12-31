@@ -2,13 +2,23 @@ import { render, screen, waitFor } from '@testing-library/react';
 import App from './App';
 
 class MockIntersectionObserver {
-  observe() {}
+  constructor(callback) {
+    this.callback = callback;
+  }
+
+  observe(target) {
+    this.callback([{ isIntersecting: true, target }], this);
+  }
+
   unobserve() {}
   disconnect() {}
 }
 
 beforeEach(() => {
   global.IntersectionObserver = MockIntersectionObserver;
+  window.HTMLMediaElement.prototype.play = jest.fn(() => Promise.resolve());
+  window.HTMLMediaElement.prototype.pause = jest.fn();
+  window.localStorage.clear();
   global.fetch = jest.fn(() =>
     Promise.resolve({
       ok: true,

@@ -16,6 +16,43 @@ const WEEKDAYS = [
 ];
 
 const API_BASE = `https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}`;
+const CACHE_KEY = 'portfolio-github-contributions-v1';
+const CACHE_TTL = 6 * 60 * 60 * 1000;
+
+function isValidContributionsData(data) {
+  return Boolean(
+    data &&
+    data.last &&
+    Array.isArray(data.last.contributions) &&
+    data.all &&
+    Array.isArray(data.all.contributions)
+  );
+}
+
+function readContributionsCache() {
+  try {
+    const raw = window.localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.timestamp !== 'number' || !isValidContributionsData(parsed.data)) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeContributionsCache(data) {
+  try {
+    window.localStorage.setItem(CACHE_KEY, JSON.stringify({
+      timestamp: Date.now(),
+      data,
+    }));
+  } catch {
+    // Storage may be unavailable or full; the app still works without caching.
+  }
+}
 
 function buildWeeks(contributions) {
   if (!contributions.length) return [];
@@ -164,7 +201,13 @@ function getContributionHighlights(contributions, weeklyCounts) {
 }
 
 export function useGitHubContributions() {
-  const [state, setState] = useState({ status: 'loading', data: null, error: '' });
+  const [state, setState] = useState(() => {
+    const cached = readContributionsCache();
+    if (cached) {
+      return { status: 'success', data: cached.data, error: '' };
+    }
+    return { status: 'loading', data: null, error: '' };
+  });
   const [requestKey, setRequestKey] = useState(0);
 
   const retry = useCallback(() => {
@@ -172,8 +215,18 @@ export function useGitHubContributions() {
   }, []);
 
   useEffect(() => {
+    const cached = readContributionsCache();
+    const hasCached = Boolean(cached);
+    const fresh = requestKey === 0 &&
+      hasCached &&
+      (Date.now() - cached.timestamp) < CACHE_TTL;
+
+    if (fresh) return undefined;
+
     const controller = new AbortController();
-    setState({ status: 'loading', data: null, error: '' });
+    if (!hasCached) {
+      setState({ status: 'loading', data: null, error: '' });
+    }
 
     const fetchPayload = (query) => fetch(`${API_BASE}?${query}`, {
       signal: controller.signal,
@@ -184,17 +237,22 @@ export function useGitHubContributions() {
 
     Promise.all([fetchPayload('y=last'), fetchPayload('y=all')])
       .then(([lastData, allData]) => {
-        if (
-          !lastData || !Array.isArray(lastData.contributions) ||
-          !allData || !Array.isArray(allData.contributions)
-        ) {
+        const data = { last: lastData, all: allData };
+        if (!isValidContributionsData(data)) {
           throw new Error('Unexpected contributions response');
         }
-        setState({ status: 'success', data: { last: lastData, all: allData }, error: '' });
+        writeContributionsCache(data);
+        setState({ status: 'success', data, error: '' });
       })
       .catch((error) => {
         if (error.name === 'AbortError') return;
-        setState({ status: 'error', data: null, error: error.message });
+        setState((prev) => {
+          if (hasCached) {
+            return { status: 'success', data: cached.data, error: '' };
+          }
+          if (isValidContributionsData(prev.data)) return prev;
+          return { status: 'error', data: null, error: error.message };
+        });
       });
 
     return () => controller.abort();

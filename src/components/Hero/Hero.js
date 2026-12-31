@@ -4,6 +4,7 @@ import { useScrollToSection } from '../../hooks/useScrollToSection';
 import SmartImage from '../shared/SmartImage';
 import DelayedSkeleton from '../shared/DelayedSkeleton';
 import { ModalSkeleton } from '../shared/SectionSkeletons';
+import CoreTechnologiesMarquee from './CoreTechnologiesMarquee';
 import './Hero.css';
 
 const ResumeModal = lazy(() => import('../shared/ResumeModal'));
@@ -22,20 +23,6 @@ const SKILL_HIGHLIGHTS = [
   { name: 'Crystal Reports', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/crystal/crystal-original.svg' },
   { name: 'WinForms', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/windows8/windows8-original.svg' },
 ];
-
-const SkillHighlightIcon = ({ src }) => {
-  const [failed, setFailed] = useState(false);
-  if (!src || failed) return null;
-  return (
-    <img
-      src={src}
-      alt=""
-      className="skill-highlight-icon"
-      loading="lazy"
-      onError={() => setFailed(true)}
-    />
-  );
-};
 
 const containerVariants = {
   hidden: {},
@@ -222,15 +209,7 @@ const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
             </motion.div>
 
             <motion.div className="skills-highlights-section" variants={itemVariants}>
-              <h2 className="skills-highlights-title">Core Technologies</h2>
-              <div className="skills-highlights-container">
-                {SKILL_HIGHLIGHTS.map((skill) => (
-                  <div key={skill.name} className="skill-highlight-item">
-                    <SkillHighlightIcon src={skill.icon} />
-                    <span className="skill-highlight-text">{skill.name}</span>
-                  </div>
-                ))}
-              </div>
+              <CoreTechnologiesMarquee skills={SKILL_HIGHLIGHTS} />
             </motion.div>
 
             <motion.div className="hero-contrib-wrap" variants={itemVariants}>
@@ -245,7 +224,18 @@ const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
             <div className="hero-portrait-frame">
               <div className="hero-image-container">
                 <SmartImage
-                  src={`${process.env.PUBLIC_URL}/assets/images/profile.png`}
+                  src={`${process.env.PUBLIC_URL}/assets/images/profile-720.jpg`}
+                  sources={[
+                    {
+                      type: 'image/webp',
+                      srcSet: `${process.env.PUBLIC_URL}/assets/images/profile-360.webp 360w, ${process.env.PUBLIC_URL}/assets/images/profile-720.webp 720w`,
+                    },
+                    {
+                      type: 'image/jpeg',
+                      srcSet: `${process.env.PUBLIC_URL}/assets/images/profile-360.jpg 360w, ${process.env.PUBLIC_URL}/assets/images/profile-720.jpg 720w`,
+                    },
+                  ]}
+                  sizes="(max-width: 480px) 104px, (max-width: 900px) 118px, 360px"
                   alt="David Rebancos II"
                   className="hero-profile-smart"
                   imgClassName="profile-image"

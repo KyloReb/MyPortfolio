@@ -13,10 +13,18 @@
     <meta property="og:description"
       content="Full Stack Developer specializing in .NET, React, and cloud technologies. Explore my projects, skills, and experience."
     />
-    <meta property="og:image" content="%PUBLIC_URL%/assets/images/profile.png" />
+    <meta property="og:image" content="%PUBLIC_URL%/assets/images/profile-720.jpg" />
     <meta property="og:url" content="%PUBLIC_URL%/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="%PUBLIC_URL%/assets/images/profile-720.webp"
+      imagesrcset="%PUBLIC_URL%/assets/images/profile-360.webp 360w, %PUBLIC_URL%/assets/images/profile-720.webp 720w"
+      imagesizes="(max-width: 480px) 104px, (max-width: 900px) 118px, 360px"
+    />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
     <!--
       manifest.json provides metadata used when your web app is installed on a

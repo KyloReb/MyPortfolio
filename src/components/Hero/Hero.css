@@ -1325,3 +1325,55 @@
     font-size: 0.72rem;
   }
 }
+
+/* ==========================================================================
+   Core Technologies — seamless auto-scroll loop on small screens
+   ========================================================================== */
+
+.skill-highlight-group {
+  display: contents;
+}
+
+.skill-highlight-group--clone {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .skills-highlights-container {
+    gap: 0.4rem;
+    padding: 0.1rem 0 0.15rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  }
+
+  .skills-highlights-container:focus-visible {
+    outline: 2px solid var(--primary-text);
+    outline-offset: 3px;
+    border-radius: 10px;
+  }
+
+  .skill-highlight-group {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .skill-highlight-group--clone {
+    display: flex;
+  }
+
+  .skill-highlight-item {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .skill-highlight-group--clone {
+    display: none;
+  }
+}
