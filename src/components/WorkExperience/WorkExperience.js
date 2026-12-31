@@ -45,17 +45,27 @@ const ExperienceCard = ({
   onToggle,
   reduceMotion = false,
   variant = 'main',
+  entryVariants,
+  detailVariants,
 }) => {
   const isCurrent = experience.date.includes('Present');
   const { startYear, endDisplay, startShort, endShort, duration } = parseTimeline(experience.date);
   const detailsId = `experience-details-${experience.id}`;
   const responsibilities = experience.responsibilities || [];
   const projectHighlights = experience.projectHighlights || [];
+  const hasStructuredDetails = responsibilities.length > 0 || projectHighlights.length > 0;
   const roleClass = isCurrent ? 'timeline-entry--current' : 'timeline-entry--secondary';
-  const variantClass = variant === 'earlier' ? 'timeline-entry--earlier' : '';
+  const variantClass = variant === 'earlier'
+    ? 'timeline-entry--earlier'
+    : variant === 'recent'
+      ? 'timeline-entry--recent'
+      : '';
 
   return (
-    <article className={`timeline-entry ${roleClass} ${variantClass}`.trim()}>
+    <motion.article
+      className={`timeline-entry ${roleClass} ${variantClass}`.trim()}
+      variants={entryVariants}
+    >
       {showYear ? (
         <div className="entry-year-block">
           <span className="entry-year">{startYear}</span>
@@ -124,7 +134,7 @@ const ExperienceCard = ({
             {isExpanded && (
               <motion.div
                 id={detailsId}
-                className="card-details"
+                className={`card-details ${isCurrent ? 'card-details--current' : ''}`}
                 key="details"
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
@@ -134,36 +144,61 @@ const ExperienceCard = ({
                   ease: [0.16, 1, 0.3, 1],
                 }}
               >
-                {(responsibilities.length > 0 || projectHighlights.length > 0) ? (
-                  <div className="card-detail-groups">
+                {hasStructuredDetails ? (
+                  <motion.div
+                    className={`card-detail-groups ${isCurrent ? 'card-detail-groups--current' : ''}`}
+                    variants={detailVariants.container}
+                    initial="hidden"
+                    animate="visible"
+                  >
                     {responsibilities.length > 0 && (
-                      <div className="card-detail-group">
+                      <motion.div
+                        className="card-detail-group card-detail-group--responsibilities"
+                        variants={detailVariants.group}
+                      >
                         <h4 className="card-detail-heading">Core responsibilities</h4>
                         <ul className="card-responsibilities">
                           {responsibilities.map((item, idx) => (
-                            <li key={`${experience.id}-responsibility-${idx}`}>{item}</li>
+                            <motion.li
+                              key={`${experience.id}-responsibility-${idx}`}
+                              variants={detailVariants.item}
+                            >
+                              {item}
+                            </motion.li>
                           ))}
                         </ul>
-                      </div>
+                      </motion.div>
                     )}
 
                     {projectHighlights.length > 0 && (
-                      <div className="card-detail-group">
+                      <motion.div
+                        className="card-detail-group card-detail-group--projects"
+                        variants={detailVariants.group}
+                      >
                         <h4 className="card-detail-heading">Key project contributions</h4>
                         <ul className="card-projects">
-                          {projectHighlights.map((item) => (
-                            <li key={`${experience.id}-${item.project}`} className="card-project-item">
-                              <div className="card-project-head">
-                                <span className="card-project-name">{item.project}</span>
-                                {item.tech && <span className="card-project-tech">{item.tech}</span>}
+                          {projectHighlights.map((item, idx) => (
+                            <motion.li
+                              key={`${experience.id}-${item.project}`}
+                              className="card-project-item"
+                              variants={detailVariants.item}
+                            >
+                              <span className="card-project-index" aria-hidden="true">
+                                {String(idx + 1).padStart(2, '0')}
+                              </span>
+                              <div className="card-project-body">
+                                <div className="card-project-head">
+                                  <span className="card-project-name">{item.project}</span>
+                                  {item.tech && <span className="card-project-tech">{item.tech}</span>}
+                                </div>
+                                <p>{item.text}</p>
                               </div>
-                              <p>{item.text}</p>
-                            </li>
+                            </motion.li>
                           ))}
                         </ul>
-                      </div>
+                      </motion.div>
                     )}
-                  </div>
+                  </motion.div>
                 ) : (
                   <p className="card-description">{experience.description}</p>
                 )}
@@ -172,7 +207,7 @@ const ExperienceCard = ({
           </AnimatePresence>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 };
 
@@ -203,6 +238,8 @@ const formatRange = (start, end) => {
   return `${start}–${end}`;
 };
 
+const EASE_OUT = [0.16, 1, 0.3, 1];
+
 const WorkExperience = () => {
   const reduceMotion = Boolean(useReducedMotion());
   const firstInYearIds = getFirstInYearIds(experienceData);
@@ -225,6 +262,49 @@ const WorkExperience = () => {
   );
   const earlierYears = getYearRange(earlierExperiences);
   const earlierRange = formatRange(earlierYears.min, earlierYears.max);
+
+  const timelineContainer = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: reduceMotion ? 0 : 0.08,
+        delayChildren: reduceMotion ? 0 : 0.04,
+      },
+    },
+  };
+
+  const entryVariants = {
+    hidden: { opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 14 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: reduceMotion ? 0 : 0.5, ease: EASE_OUT },
+    },
+  };
+
+  const detailVariants = {
+    container: {
+      hidden: {},
+      visible: {
+        transition: {
+          staggerChildren: reduceMotion ? 0 : 0.045,
+          delayChildren: reduceMotion ? 0 : 0.04,
+        },
+      },
+    },
+    group: {
+      hidden: {},
+      visible: {},
+    },
+    item: {
+      hidden: { opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 8 },
+      visible: {
+        opacity: 1,
+        y: 0,
+        transition: { duration: reduceMotion ? 0 : 0.3, ease: EASE_OUT },
+      },
+    },
+  };
 
   const handleToggleRole = (id) => {
     setExpandedId((prev) => (prev === id ? null : id));
@@ -254,18 +334,36 @@ const WorkExperience = () => {
           </p>
         </div>
 
-        <div className="timeline-track" aria-hidden="true" />
-        <div className="timeline-entries">
-          {visibleExperiences.map((experience) => (
-            <ExperienceCard
-              key={experience.id}
-              experience={experience}
-              showYear={firstInYearIds.has(experience.id)}
-              isExpanded={expandedId === experience.id}
-              onToggle={() => handleToggleRole(experience.id)}
-              reduceMotion={reduceMotion}
-            />
-          ))}
+        <div className="experience-timeline">
+          <motion.div
+            className="timeline-track"
+            aria-hidden="true"
+            initial={reduceMotion ? false : { scaleY: 0 }}
+            whileInView={{ scaleY: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: reduceMotion ? 0 : 0.7, ease: EASE_OUT }}
+          />
+          <motion.div
+            className="timeline-entries"
+            variants={timelineContainer}
+            initial={reduceMotion ? false : 'hidden'}
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.15, margin: '0px 0px -40px 0px' }}
+          >
+            {visibleExperiences.map((experience) => (
+              <ExperienceCard
+                key={experience.id}
+                experience={experience}
+                variant={experience.id === currentId ? 'main' : 'recent'}
+                showYear={firstInYearIds.has(experience.id)}
+                isExpanded={expandedId === experience.id}
+                onToggle={() => handleToggleRole(experience.id)}
+                reduceMotion={reduceMotion}
+                entryVariants={entryVariants}
+                detailVariants={detailVariants}
+              />
+            ))}
+          </motion.div>
         </div>
 
         {earlierExperiences.length > 0 && (
@@ -287,7 +385,6 @@ const WorkExperience = () => {
                 </span>
               </span>
               <span className="earlier-summary-meta">
-                <span className="earlier-count" aria-hidden="true">{earlierExperiences.length}</span>
                 <span className={`earlier-chevron ${showEarlier ? 'open' : ''}`} aria-hidden="true">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                     <path d="M6 9l6 6 6-6" />
@@ -309,10 +406,15 @@ const WorkExperience = () => {
                   exit={{ height: 0, opacity: 0 }}
                   transition={{
                     duration: reduceMotion ? 0 : 0.32,
-                    ease: [0.16, 1, 0.3, 1],
+                    ease: EASE_OUT,
                   }}
                 >
-                  <div className="timeline-entries timeline-entries--earlier">
+                  <motion.div
+                    className="timeline-entries timeline-entries--earlier"
+                    variants={timelineContainer}
+                    initial={reduceMotion ? false : 'hidden'}
+                    animate="visible"
+                  >
                     {earlierExperiences.map((experience) => (
                       <ExperienceCard
                         key={experience.id}
@@ -322,9 +424,11 @@ const WorkExperience = () => {
                         isExpanded={expandedId === experience.id}
                         onToggle={() => handleToggleRole(experience.id)}
                         reduceMotion={reduceMotion}
+                        entryVariants={entryVariants}
+                        detailVariants={detailVariants}
                       />
                     ))}
-                  </div>
+                  </motion.div>
                 </motion.div>
               )}
             </AnimatePresence>
