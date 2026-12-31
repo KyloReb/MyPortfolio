@@ -16,6 +16,7 @@ export const coreSkillGroups = [
     label: 'Frontend',
     skills: [
       { name: 'React.js', icon: `${DEVICON}/react/react-original.svg` },
+      { name: 'Blazor', icon: `${DEVICON}/blazor/blazor-original.svg` },
       { name: 'JavaScript', icon: `${DEVICON}/javascript/javascript-original.svg` },
       { name: 'HTML/CSS', icon: `${DEVICON}/html5/html5-original.svg` },
     ],
@@ -25,6 +26,7 @@ export const coreSkillGroups = [
     label: 'Data & Tools',
     skills: [
       { name: 'MSSQL', icon: `${DEVICON}/microsoftsqlserver/microsoftsqlserver-plain.svg` },
+      { name: 'Redis', icon: `${DEVICON}/redis/redis-original.svg` },
       { name: 'Git', icon: `${DEVICON}/git/git-original.svg` },
     ],
   },
