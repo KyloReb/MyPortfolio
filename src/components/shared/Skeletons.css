@@ -150,19 +150,21 @@
 
 /* Skills skeleton */
 
+.sk-skills-core {
+  height: 168px;
+  margin-bottom: 1rem;
+  border-radius: 20px;
+}
+
 .sk-skills-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
 }
 
 .sk-skill-block {
-  height: 160px;
-  border-radius: 14px;
-}
-
-.sk-skills-tabs {
-  display: none;
+  height: 128px;
+  border-radius: 16px;
 }
 
 /* GitHub skeleton */
@@ -441,20 +443,6 @@
 
   .sk-experience-row {
     height: 78px;
-  }
-
-  .sk-skills-tabs {
-    display: flex;
-    gap: 0.4rem;
-    margin-bottom: 0.75rem;
-    overflow: hidden;
-  }
-
-  .sk-skill-tab {
-    width: 78px;
-    height: 42px;
-    border-radius: 999px;
-    flex-shrink: 0;
   }
 
   .sk-skills-grid {

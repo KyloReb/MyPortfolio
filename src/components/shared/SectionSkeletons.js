@@ -42,11 +42,8 @@ export const SkillsSkeleton = () => (
   <section className="skills-section skeleton-section" aria-hidden="true">
     <div className="skills-container sk-container">
       <Skeleton className="sk-title" />
-      <div className="sk-skills-tabs">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="sk-skill-tab" />
-        ))}
-      </div>
+      <Skeleton className="sk-subtitle" />
+      <Skeleton className="sk-skills-core" />
       <div className="sk-skills-grid">
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="sk-skill-block" />
