@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { experienceData } from '../../data/experienceData';
 import SmartImage from '../shared/SmartImage';
 import './WorkExperience.css';
@@ -38,18 +38,24 @@ const MonthBadge = ({ start, end }) => (
   <span className="month-badge">{start} – {end}</span>
 );
 
-const ExperienceCard = ({ experience, index, showYear, defaultExpanded = false }) => {
-  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+const ExperienceCard = ({
+  experience,
+  showYear,
+  isExpanded,
+  onToggle,
+  reduceMotion = false,
+  variant = 'main',
+}) => {
   const isCurrent = experience.date.includes('Present');
   const { startYear, endDisplay, startShort, endShort, duration } = parseTimeline(experience.date);
   const detailsId = `experience-details-${experience.id}`;
   const responsibilities = experience.responsibilities || [];
   const projectHighlights = experience.projectHighlights || [];
-
-  const toggleExpand = () => setIsExpanded(prev => !prev);
+  const roleClass = isCurrent ? 'timeline-entry--current' : 'timeline-entry--secondary';
+  const variantClass = variant === 'earlier' ? 'timeline-entry--earlier' : '';
 
   return (
-    <article className={`timeline-entry ${isCurrent ? 'timeline-entry--current' : 'timeline-entry--secondary'}`}>
+    <article className={`timeline-entry ${roleClass} ${variantClass}`.trim()}>
       {showYear ? (
         <div className="entry-year-block">
           <span className="entry-year">{startYear}</span>
@@ -70,7 +76,7 @@ const ExperienceCard = ({ experience, index, showYear, defaultExpanded = false }
           <button
             type="button"
             className="card-toggle-button"
-            onClick={toggleExpand}
+            onClick={onToggle}
             aria-expanded={isExpanded}
             aria-controls={detailsId}
           >
@@ -123,7 +129,10 @@ const ExperienceCard = ({ experience, index, showYear, defaultExpanded = false }
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.3,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
               >
                 {(responsibilities.length > 0 || projectHighlights.length > 0) ? (
                   <div className="card-detail-groups">
@@ -167,38 +176,160 @@ const ExperienceCard = ({ experience, index, showYear, defaultExpanded = false }
   );
 };
 
-const getFirstInYear = (list) => {
+const getFirstInYearIds = (list) => {
   const seen = new Set();
-  const firstIndices = new Set();
-  list.forEach((exp, idx) => {
+  const firstIds = new Set();
+  list.forEach((exp) => {
     const year = exp.date.match(/\d{4}/)?.[0] || 'unknown';
     if (!seen.has(year)) {
       seen.add(year);
-      firstIndices.add(idx);
+      firstIds.add(exp.id);
     }
   });
-  return firstIndices;
+  return firstIds;
+};
+
+const getYearRange = (list) => {
+  const years = list
+    .map((exp) => Number(exp.date.match(/\d{4}/)?.[0]))
+    .filter((year) => Number.isFinite(year));
+  if (!years.length) return { min: null, max: null };
+  return { min: Math.min(...years), max: Math.max(...years) };
+};
+
+const formatRange = (start, end) => {
+  if (start === null || start === undefined) return '';
+  if (end === null || end === undefined || start === end) return `${start}`;
+  return `${start}–${end}`;
 };
 
 const WorkExperience = () => {
-  const firstInYear = getFirstInYear(experienceData);
+  const reduceMotion = Boolean(useReducedMotion());
+  const firstInYearIds = getFirstInYearIds(experienceData);
+  const currentExperience = experienceData.find((exp) => exp.date.includes('Present')) || experienceData[0];
+  const otherExperiences = experienceData.filter((exp) => exp.id !== currentExperience?.id);
+  const visibleExperiences = currentExperience
+    ? [currentExperience, ...otherExperiences.slice(0, 1)]
+    : [];
+  const earlierExperiences = otherExperiences.slice(1);
+  const currentId = currentExperience?.id ?? null;
+
+  const [expandedId, setExpandedId] = useState(currentId);
+  const [showEarlier, setShowEarlier] = useState(false);
+
+  const earlierPanelId = 'experience-earlier-panel';
+  const overallYears = getYearRange(experienceData);
+  const overallRange = formatRange(
+    overallYears.min,
+    currentExperience ? 'Present' : overallYears.max
+  );
+  const earlierYears = getYearRange(earlierExperiences);
+  const earlierRange = formatRange(earlierYears.min, earlierYears.max);
+
+  const handleToggleRole = (id) => {
+    setExpandedId((prev) => (prev === id ? null : id));
+  };
+
+  const handleToggleEarlier = () => {
+    if (showEarlier && earlierExperiences.some((exp) => exp.id === expandedId)) {
+      setExpandedId(currentId);
+    }
+    setShowEarlier((prev) => !prev);
+  };
 
   return (
     <section id="experience" className="experience-section" aria-labelledby="experience-heading">
       <div className="experience-container">
-        <h2 id="experience-heading" className="experience-section-title">Work Experience</h2>
+        <div className="experience-header">
+          <h2 id="experience-heading" className="experience-section-title">Work Experience</h2>
+          <p className="experience-summary">
+            <span className="experience-summary-dot" aria-hidden="true" />
+            {experienceData.length} roles
+            {overallRange && (
+              <>
+                <span aria-hidden="true">·</span>
+                {overallRange}
+              </>
+            )}
+          </p>
+        </div>
+
         <div className="timeline-track" aria-hidden="true" />
         <div className="timeline-entries">
-          {experienceData.map((experience, index) => (
+          {visibleExperiences.map((experience) => (
             <ExperienceCard
               key={experience.id}
               experience={experience}
-              index={index}
-              showYear={firstInYear.has(index)}
-              defaultExpanded={experience.date.includes('Present')}
+              showYear={firstInYearIds.has(experience.id)}
+              isExpanded={expandedId === experience.id}
+              onToggle={() => handleToggleRole(experience.id)}
+              reduceMotion={reduceMotion}
             />
           ))}
         </div>
+
+        {earlierExperiences.length > 0 && (
+          <div className={`earlier-experience ${showEarlier ? 'is-open' : ''}`}>
+            <button
+              type="button"
+              className="earlier-summary"
+              onClick={handleToggleEarlier}
+              aria-expanded={showEarlier}
+              aria-controls={earlierPanelId}
+            >
+              <span className="earlier-summary-label">
+                <span className="earlier-summary-title">
+                  {showEarlier ? 'Hide earlier experience' : 'Show earlier experience'}
+                </span>
+                <span className="earlier-summary-sub">
+                  {earlierExperiences.length} roles
+                  {earlierRange && ` · ${earlierRange}`}
+                </span>
+              </span>
+              <span className="earlier-summary-meta">
+                <span className="earlier-count" aria-hidden="true">{earlierExperiences.length}</span>
+                <span className={`earlier-chevron ${showEarlier ? 'open' : ''}`} aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </span>
+              </span>
+            </button>
+
+            <AnimatePresence initial={false}>
+              {showEarlier && (
+                <motion.div
+                  id={earlierPanelId}
+                  className="earlier-panel"
+                  key="earlier-panel"
+                  role="region"
+                  aria-label="Earlier work experience"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{
+                    duration: reduceMotion ? 0 : 0.32,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                >
+                  <div className="timeline-entries timeline-entries--earlier">
+                    {earlierExperiences.map((experience) => (
+                      <ExperienceCard
+                        key={experience.id}
+                        experience={experience}
+                        showYear={false}
+                        variant="earlier"
+                        isExpanded={expandedId === experience.id}
+                        onToggle={() => handleToggleRole(experience.id)}
+                        reduceMotion={reduceMotion}
+                      />
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
       </div>
     </section>
   );
