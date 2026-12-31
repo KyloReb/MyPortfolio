@@ -487,6 +487,7 @@ const GitHubContributions = ({ github }) => {
             </div>
 
             <div className="github-highlights" aria-label="Contribution highlights">
+              <span className="github-highlights-label" aria-hidden="true">Highlights</span>
               {[
                 { key: 'month', icon: <SunIcon />, ...highlights.mostActiveMonth },
                 { key: 'weekday', icon: <CalendarIcon />, ...highlights.mostActiveWeekday },
