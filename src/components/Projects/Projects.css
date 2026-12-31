@@ -84,6 +84,105 @@
   opacity: 0.78;
 }
 
+/* Shortcut from the top of Projects to the Game Spotlight after More Projects */
+
+.projects-trailer-shortcut-wrap {
+  display: flex;
+  justify-content: center;
+  margin: -0.55rem auto 1.5rem;
+}
+
+.projects-trailer-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  max-width: 100%;
+  min-height: 50px;
+  padding: 0.42rem 0.72rem 0.42rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--primary-color) 38%, var(--border-color));
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--card-bg) 90%, var(--primary-color) 10%),
+    color-mix(in srgb, var(--card-bg) 94%, var(--secondary-color) 6%)
+  );
+  color: var(--text-color);
+  box-shadow: 0 10px 26px -18px color-mix(in srgb, var(--primary-color) 65%, transparent);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.projects-trailer-shortcut:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--primary-color) 62%, var(--border-color));
+  box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--primary-color) 78%, transparent);
+}
+
+.projects-trailer-shortcut:active {
+  transform: scale(0.98);
+}
+
+.projects-trailer-shortcut:focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 3px;
+}
+
+.projects-trailer-shortcut-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding-left: 2px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: #fff;
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--primary-color) 78%, transparent);
+}
+
+.projects-trailer-shortcut-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.projects-trailer-shortcut-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.05rem;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.projects-trailer-shortcut-label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text-color);
+  white-space: nowrap;
+}
+
+.projects-trailer-shortcut-meta {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--text-color);
+  opacity: 0.72;
+  white-space: nowrap;
+}
+
+.projects-trailer-shortcut-arrow {
+  color: var(--primary-text);
+  font-size: 0.9rem;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.projects-trailer-shortcut:hover .projects-trailer-shortcut-arrow {
+  transform: translateY(2px);
+}
+
 .featured-projects {
   display: flex;
   flex-direction: column;
@@ -2478,6 +2577,44 @@
   .projects-grid .project-card:active,
   .projects-grid .project-card:active .project-image img,
   .projects-grid .project-card:hover .project-card-readmore span {
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .projects-trailer-shortcut-wrap {
+    margin: -0.35rem auto 1.2rem;
+  }
+
+  .projects-trailer-shortcut {
+    gap: 0.55rem;
+    min-height: 48px;
+    padding: 0.38rem 0.62rem 0.38rem 0.42rem;
+  }
+
+  .projects-trailer-shortcut-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .projects-trailer-shortcut-label {
+    font-size: 0.78rem;
+  }
+
+  .projects-trailer-shortcut-meta {
+    font-size: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projects-trailer-shortcut,
+  .projects-trailer-shortcut-arrow {
+    transition: none !important;
+  }
+
+  .projects-trailer-shortcut:hover,
+  .projects-trailer-shortcut:active,
+  .projects-trailer-shortcut:hover .projects-trailer-shortcut-arrow {
     transform: none;
   }
 }

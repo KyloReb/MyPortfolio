@@ -2,6 +2,7 @@ import React, { useState, useMemo, useCallback, useEffect, useRef, lazy, Suspens
 import { projects, projectFilters } from '../../data/projectsData';
 import { GitHubIcon } from './Icons';
 import { resolveImg } from './projectsConstants';
+import { useScrollToSection } from '../../hooks/useScrollToSection';
 import GameSpotlight from './GameSpotlight';
 import SmartImage from '../shared/SmartImage';
 import DelayedSkeleton from '../shared/DelayedSkeleton';
@@ -157,6 +158,7 @@ const FeaturedCompactCard = ({ project, onOpen }) => {
 };
 
 const Projects = () => {
+  const scrollToSection = useScrollToSection();
   const [activeFilter, setActiveFilter] = useState('all');
   const [modalState, setModalState] = useState(null);
   const [activeCompactIndex, setActiveCompactIndex] = useState(0);
@@ -392,6 +394,28 @@ const Projects = () => {
           Selected work across fintech, mobile learning, desktop systems, and web APIs.
         </p>
 
+        {trailerProject && (
+          <div className="projects-trailer-shortcut-wrap">
+            <button
+              type="button"
+              className="projects-trailer-shortcut"
+              onClick={() => scrollToSection('game-spotlight')}
+              aria-label={`Jump to the ${trailerProject.title} game trailer preview`}
+            >
+              <span className="projects-trailer-shortcut-icon" aria-hidden="true">
+                <TrailerBadgePlayIcon />
+              </span>
+              <span className="projects-trailer-shortcut-copy">
+                <span className="projects-trailer-shortcut-label">Watch game trailer</span>
+                <span className="projects-trailer-shortcut-meta">
+                  {trailerProject.title} · {trailerProject.trailer.preview?.duration || trailerProject.trailer.duration} preview
+                </span>
+              </span>
+              <span className="projects-trailer-shortcut-arrow" aria-hidden="true">↓</span>
+            </button>
+          </div>
+        )}
+
         <div className="featured-bento" aria-label="Featured case studies">
           {leadProject && (
             <FeaturedLeadCard
@@ -596,7 +620,7 @@ const Projects = () => {
       </div>
 
       {trailerProject && (
-        <div className="game-spotlight-band">
+        <div id="game-spotlight" className="game-spotlight-band">
           <div className="game-spotlight-inner">
             <GameSpotlight
               project={trailerProject}
