@@ -69,3 +69,15 @@ export const validateForm = (formData) => {
   });
   return errors;
 };
+
+export const TOPIC_OPTIONS = [
+  'Job opportunity',
+  'Project / collaboration',
+  'General question',
+];
+
+export const buildMessageSubject = (name, topic) => (
+  topic
+    ? `[${topic}] ${name} sent a message from your portfolio`
+    : `${name} sent a message from your portfolio`
+);

@@ -1,11 +1,9 @@
-import React, { useState, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useCallback, useRef, useEffect, lazy, Suspense } from 'react';
 import { socialLinks } from '../../data/socialLinks';
 import { EMAIL, PHONE_DISPLAY, PHONE_HREF } from '../../data/siteConfig';
-import emailjs from 'emailjs-com';
-import { EMAILJS_CONFIG, validateForm } from './constants';
+import { useMessageForm } from '../../hooks/useMessageForm';
+import { copyToClipboard } from '../../utils/copyToClipboard';
 import { EmailIcon, PhoneIcon, GithubIcon, LinkedInIcon, FacebookIcon } from './Icons';
-import ToastContainer from '../Toast/Toast';
-import { useToast } from '../Toast/useToast';
 import DelayedSkeleton from '../shared/DelayedSkeleton';
 import { ModalSkeleton } from '../shared/SectionSkeletons';
 import ContactForm from './ContactForm';
@@ -13,17 +11,18 @@ import './Contact.css';
 
 const ResumeModal = lazy(() => import('../shared/ResumeModal'));
 
-const CopyIcon = () => (
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-  </svg>
-);
-
 const ArrowUpRightIcon = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M7 17 17 7" />
     <path d="M7 7h10v10" />
+  </svg>
+);
+
+const ResumeIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+    <path d="M14 2v6h6" />
+    <path d="M8 13h8M8 17h6" />
   </svg>
 );
 
@@ -38,29 +37,31 @@ const renderContactValue = (text, type) => {
   );
 };
 
-const ContactRow = ({ icon, text, href, onCopy, type }) => (
-  <div className="contact-item contact-item-row">
-    <a
-      className="contact-item-link"
-      href={href}
-      title={type === 'Email' ? `Email ${text}` : `Call ${text}`}
-    >
-      <span className="contact-icon" aria-hidden="true">{icon}</span>
-      <span className="contact-meta">
-        <span className="contact-kind">{type === 'Email' ? 'Email' : 'Phone'}</span>
-        <span className="contact-text">{renderContactValue(text, type)}</span>
-      </span>
-    </a>
-    <button
-      type="button"
-      className="contact-copy-btn"
-      onClick={() => onCopy(text, type)}
-      aria-label={`Copy ${type.toLowerCase()}`}
-      title={`Copy ${type.toLowerCase()}`}
-    >
-      <CopyIcon />
-    </button>
-  </div>
+const ContactRow = ({ icon, text, href, onActivate, copied, type }) => (
+  <a
+    className={`contact-item contact-item-row contact-item-row--clickable ${copied ? 'is-copied' : ''}`.trim()}
+    href={href}
+    onClick={() => onActivate(type, text)}
+    title={
+      type === 'Email'
+        ? `Email ${text} — opens your mail app and copies the address`
+        : `Call ${text} — opens your dialer and copies the number`
+    }
+    aria-label={
+      type === 'Email'
+        ? `Email ${text}. Opens your mail app and copies the address.`
+        : `Call or text ${text}. Opens your dialer and copies the number.`
+    }
+  >
+    <span className="contact-icon" aria-hidden="true">{icon}</span>
+    <span className="contact-meta">
+      <span className="contact-kind">{type === 'Email' ? 'Email' : 'Phone'}</span>
+      <span className="contact-text">{renderContactValue(text, type)}</span>
+    </span>
+    <span className={`contact-copied ${copied ? 'is-visible' : ''}`.trim()} aria-hidden={!copied}>
+      {copied ? 'Copied!' : ''}
+    </span>
+  </a>
 );
 
 const SocialLink = ({ href, icon, text }) => (
@@ -78,82 +79,45 @@ const SocialLink = ({ href, icon, text }) => (
 );
 
 const Contact = () => {
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [errors, setErrors] = useState({});
-  const [formState, setFormState] = useState('idle'); // idle | submitting | success | error
+  const {
+    formData,
+    errors,
+    touched,
+    topic,
+    formState,
+    submitting,
+    submittedEmail,
+    resetForm,
+    handleChange,
+    handleBlur,
+    toggleTopic,
+    handleSubmit,
+  } = useMessageForm({ idPrefix: 'contact' });
+
   const [showResume, setShowResume] = useState(false);
-  const { toasts, remove, success: toastSuccess, error: toastError } = useToast();
+  const [copiedType, setCopiedType] = useState('');
+  const [copiedAnnouncement, setCopiedAnnouncement] = useState('');
+  const copyTimerRef = useRef(null);
 
-  const validate = useCallback(() => {
-    const errs = validateForm(formData);
-    setErrors(errs);
-    const errorFields = Object.keys(errs);
-    if (errorFields.length > 0) {
-      const first = ['name', 'email', 'message'].find((field) => errs[field]);
-      window.setTimeout(() => document.getElementById(`contact-${first}`)?.focus(), 0);
-      return false;
-    }
-    return true;
-  }, [formData]);
-
-  const handleInputChange = useCallback((e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
-    if (formState === 'error') setFormState('idle');
-  }, [errors, formState]);
-
-  const handleSubmit = useCallback(async (e) => {
-    e.preventDefault();
-    if (formState === 'submitting' || !validate()) return;
-    setFormState('submitting');
-
-    try {
-      await emailjs.send(
-        EMAILJS_CONFIG.SERVICE_ID,
-        EMAILJS_CONFIG.TEMPLATE_ID,
-        {
-          from_name: formData.name,
-          from_email: formData.email,
-          message: formData.message,
-          to_email: EMAIL,
-          reply_to: formData.email,
-          subject: `${formData.name} sent a message from your portfolio`,
-        },
-        EMAILJS_CONFIG.PUBLIC_KEY
-      );
-      setFormState('success');
-    } catch {
-      setFormState('error');
-      toastError('Message could not be sent. Please try again or email me directly.');
-    }
-  }, [formData, formState, validate, toastError]);
-
-  const handleResetForm = useCallback(() => {
-    setFormData({ name: '', email: '', message: '' });
-    setErrors({});
-    setFormState('idle');
+  useEffect(() => () => {
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
   }, []);
 
   const handleViewResume = useCallback(() => setShowResume(true), []);
 
-  const copyToClipboard = useCallback(async (text, type) => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        const textArea = document.createElement('textarea');
-        textArea.value = text;
-        document.body.appendChild(textArea);
-        textArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textArea);
-      }
-      toastSuccess(`${type} copied to clipboard!`);
-    } catch {
-      toastError('Failed to copy to clipboard');
-    }
-  }, [toastSuccess, toastError]);
+  const handleContactActivate = useCallback(async (type, text) => {
+    const success = await copyToClipboard(text);
+    if (!success) return;
+
+    setCopiedType(type);
+    setCopiedAnnouncement(`${type === 'Email' ? 'Email address' : 'Phone number'} copied to clipboard`);
+
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedType('');
+      setCopiedAnnouncement('');
+    }, 2200);
+  }, []);
 
   return (
     <section id="contact" className="contact-section" aria-labelledby="contact-heading">
@@ -175,39 +139,54 @@ const Contact = () => {
                   icon={<EmailIcon />}
                   text={EMAIL}
                   href={`mailto:${EMAIL}`}
-                  onCopy={copyToClipboard}
+                  onActivate={handleContactActivate}
+                  copied={copiedType === 'Email'}
                   type="Email"
                 />
                 <ContactRow
                   icon={<PhoneIcon />}
                   text={PHONE_DISPLAY}
                   href={PHONE_HREF}
-                  onCopy={copyToClipboard}
-                  type="Phone number"
+                  onActivate={handleContactActivate}
+                  copied={copiedType === 'Phone'}
+                  type="Phone"
                 />
                 <SocialLink href={socialLinks.github} icon={<GithubIcon />} text="GitHub" />
                 <SocialLink href={socialLinks.linkedin} icon={<LinkedInIcon />} text="LinkedIn" />
                 <SocialLink href={socialLinks.facebook} icon={<FacebookIcon />} text="Facebook" />
               </div>
             </div>
+
+            <button type="button" className="contact-resume-link" onClick={handleViewResume}>
+              <ResumeIcon />
+              View Resume
+              <span aria-hidden="true">→</span>
+            </button>
           </div>
 
           <div className="contact-form-wrapper">
             <ContactForm
               formData={formData}
               errors={errors}
-              isSubmitting={formState === 'submitting'}
+              touched={touched}
+              topic={topic}
               formState={formState}
-              onInputChange={handleInputChange}
+              submitting={submitting}
+              submittedEmail={submittedEmail}
+              onInputChange={handleChange}
+              onBlur={handleBlur}
+              onTopicToggle={toggleTopic}
               onSubmit={handleSubmit}
-              onReset={handleResetForm}
-              onViewResume={handleViewResume}
+              onReset={resetForm}
             />
           </div>
         </div>
       </div>
 
-      <ToastContainer toasts={toasts} onRemove={remove} />
+      <span className="sr-only" role="status" aria-live="polite">
+        {copiedAnnouncement}
+      </span>
+
       {showResume && (
         <Suspense fallback={<DelayedSkeleton><ModalSkeleton /></DelayedSkeleton>}>
           <ResumeModal open={showResume} onClose={() => setShowResume(false)} />

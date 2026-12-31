@@ -1,18 +1,11 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import emailjs from 'emailjs-com';
-import { EMAILJS_CONFIG, validateField, validateForm } from '../Contact/constants';
 import { EMAIL, PHONE_DISPLAY, PHONE_HREF } from '../../data/siteConfig';
+import { TOPIC_OPTIONS } from '../Contact/constants';
 import { useDialog } from '../../hooks/useDialog';
+import { useMessageForm, getFieldClass } from '../../hooks/useMessageForm';
+import { copyToClipboard } from '../../utils/copyToClipboard';
 import './ChatModal.css';
-
-const TOPIC_OPTIONS = [
-  'Job opportunity',
-  'Project / collaboration',
-  'General question',
-];
-
-const EMPTY_FORM = { name: '', email: '', message: '' };
 
 const SendIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -29,18 +22,24 @@ const MailIcon = () => (
 );
 
 const ChatModal = ({ isOpen, onClose }) => {
-  const [formData, setFormData] = useState(EMPTY_FORM);
-  const [errors, setErrors] = useState({});
-  const [touched, setTouched] = useState({});
-  const [topic, setTopic] = useState('');
-  const [formState, setFormState] = useState('idle'); // idle | submitting | success | error
+  const {
+    formData,
+    errors,
+    touched,
+    topic,
+    formState,
+    submitting,
+    submittedEmail,
+    resetForm,
+    handleChange,
+    handleBlur,
+    toggleTopic,
+    handleSubmit,
+  } = useMessageForm({ idPrefix: 'chat' });
   const [copied, setCopied] = useState(false);
-  const submittedEmailRef = useRef('');
   const copyTimerRef = useRef(null);
   const submitErrorRef = useRef(null);
   const reduceMotion = Boolean(useReducedMotion());
-
-  const submitting = formState === 'submitting';
 
   const requestClose = useCallback(() => {
     if (submitting) return;
@@ -49,23 +48,18 @@ const ChatModal = ({ isOpen, onClose }) => {
 
   const dialogRef = useDialog(isOpen, requestClose, '#chat-name');
 
-  const resetForm = useCallback(() => {
+  const resetAll = useCallback(() => {
     if (copyTimerRef.current) {
       window.clearTimeout(copyTimerRef.current);
       copyTimerRef.current = null;
     }
-    setFormData(EMPTY_FORM);
-    setErrors({});
-    setTouched({});
-    setTopic('');
-    setFormState('idle');
     setCopied(false);
-    submittedEmailRef.current = '';
-  }, []);
+    resetForm();
+  }, [resetForm]);
 
   useEffect(() => {
-    if (isOpen) resetForm();
-  }, [isOpen, resetForm]);
+    if (isOpen) resetAll();
+  }, [isOpen, resetAll]);
 
   useEffect(() => () => {
     if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
@@ -77,64 +71,8 @@ const ChatModal = ({ isOpen, onClose }) => {
     return () => window.clearTimeout(timer);
   }, [formState]);
 
-  const validate = useCallback(() => {
-    const errs = validateForm(formData);
-    setErrors(errs);
-    setTouched({ name: true, email: true, message: true });
-    if (Object.keys(errs).length > 0) {
-      const first = ['name', 'email', 'message'].find((field) => errs[field]);
-      window.setTimeout(() => document.getElementById(`chat-${first}`)?.focus(), 0);
-      return false;
-    }
-    return true;
-  }, [formData]);
-
-  const handleChange = useCallback((e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    if (touched[name] || errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
-    }
-    if (formState === 'error') setFormState('idle');
-  }, [touched, errors, formState]);
-
-  const handleBlur = useCallback((e) => {
-    const { name, value } = e.target;
-    setTouched((prev) => ({ ...prev, [name]: true }));
-    setErrors((prev) => {
-      if (!value.trim() && !prev[name]) return prev;
-      return { ...prev, [name]: validateField(name, value) };
-    });
-  }, []);
-
   const handleCopyEmail = useCallback(async () => {
-    let success = false;
-
-    if (navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(EMAIL);
-        success = true;
-      } catch {
-        success = false;
-      }
-    }
-
-    if (!success) {
-      try {
-        const textarea = document.createElement('textarea');
-        textarea.value = EMAIL;
-        textarea.setAttribute('readonly', '');
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        success = document.execCommand('copy');
-        document.body.removeChild(textarea);
-      } catch {
-        success = false;
-      }
-    }
-
+    const success = await copyToClipboard(EMAIL);
     if (!success) {
       setCopied(false);
       return;
@@ -145,56 +83,21 @@ const ChatModal = ({ isOpen, onClose }) => {
     copyTimerRef.current = window.setTimeout(() => setCopied(false), 2200);
   }, []);
 
-  const handleSubmit = useCallback(async (e) => {
-    e.preventDefault();
-    if (submitting || !validate()) return;
-    setFormState('submitting');
-
-    try {
-      await emailjs.send(
-        EMAILJS_CONFIG.SERVICE_ID,
-        EMAILJS_CONFIG.TEMPLATE_ID,
-        {
-          from_name: formData.name,
-          from_email: formData.email,
-          message: formData.message,
-          to_email: EMAIL,
-          reply_to: formData.email,
-          subject: topic
-            ? `[${topic}] ${formData.name} sent a message from your portfolio`
-            : `${formData.name} sent a message from your portfolio`,
-        },
-        EMAILJS_CONFIG.PUBLIC_KEY
-      );
-      submittedEmailRef.current = formData.email.trim();
-      setFormState('success');
-    } catch {
-      setFormState('error');
-    }
-  }, [formData, submitting, topic, validate]);
-
   const handleOverlayClick = useCallback((e) => {
     if (e.target === e.currentTarget) requestClose();
   }, [requestClose]);
 
   const handleSendAnother = useCallback(() => {
-    resetForm();
-  }, [resetForm]);
+    resetAll();
+  }, [resetAll]);
 
   if (!isOpen) return null;
 
-  const fieldClass = (name) => {
-    let cls = 'chat-form-group';
-    if (errors[name]) {
-      cls += ' has-error';
-    } else if (touched[name] && formData[name].trim() && !validateField(name, formData[name])) {
-      cls += ' is-valid';
-    }
-    return cls;
-  };
+  const fieldClass = (name) =>
+    getFieldClass(name, formData, errors, touched, 'chat-form-group');
 
   const firstName = formData.name.trim().split(/\s+/)[0] || 'there';
-  const replyEmail = submittedEmailRef.current || formData.email.trim();
+  const replyEmail = submittedEmail || formData.email.trim();
   const messageLength = formData.message.length;
   const successTransition = { duration: reduceMotion ? 0 : 0.25, ease: [0.16, 1, 0.3, 1] };
 
@@ -309,7 +212,7 @@ const ChatModal = ({ isOpen, onClose }) => {
                             key={option}
                             type="button"
                             className={`chat-topic-chip ${selected ? 'is-selected' : ''}`.trim()}
-                            onClick={() => setTopic((prev) => (prev === option ? '' : option))}
+                            onClick={() => toggleTopic(option)}
                             aria-pressed={selected}
                             disabled={submitting}
                           >
