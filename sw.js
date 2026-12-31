@@ -4,8 +4,8 @@
  * during `npm run build`.
  */
 
-const BUILD_VERSION = "2f8b901aa707";
-const PRECACHE_ASSETS = ["static/css/main.90ba9976.css","static/js/main.f1598515.js","static/css/318.d082a78b.chunk.css","static/js/318.21b766b2.chunk.js","static/css/982.9bc67d22.chunk.css","static/js/982.843b03de.chunk.js","static/css/1.f7d8536d.chunk.css","static/js/1.5f186f83.chunk.js","static/css/590.f2885494.chunk.css","static/js/590.6b764b38.chunk.js","static/css/560.1a979ea0.chunk.css","static/js/560.1db879e1.chunk.js","static/css/37.b4bdc04d.chunk.css","static/js/37.bd6e9848.chunk.js","static/css/481.23086547.chunk.css","static/js/481.366b8af7.chunk.js","static/css/749.91478b3d.chunk.css","static/js/749.27d5e4ff.chunk.js","static/js/453.7a9e8794.chunk.js","static/css/778.951f8b58.chunk.css","static/js/778.96b304ee.chunk.js","static/css/36.e28ab24d.chunk.css","static/js/36.7f596a0b.chunk.js","static/css/862.23086547.chunk.css","static/js/862.eb3890cf.chunk.js","static/js/497.84d5277c.chunk.js"];
+const BUILD_VERSION = "d9201018d21a";
+const PRECACHE_ASSETS = ["static/css/main.90ba9976.css","static/js/main.fa98a2ea.js","static/css/318.d082a78b.chunk.css","static/js/318.dedede45.chunk.js","static/css/982.9bc67d22.chunk.css","static/js/982.3b27eb03.chunk.js","static/css/1.f7d8536d.chunk.css","static/js/1.95353663.chunk.js","static/css/590.f2885494.chunk.css","static/js/590.cea766b9.chunk.js","static/css/560.1a979ea0.chunk.css","static/js/560.1df76886.chunk.js","static/css/606.b10a0808.chunk.css","static/js/606.2e188d43.chunk.js","static/css/481.4d39f5c5.chunk.css","static/js/481.c76be2b0.chunk.js","static/css/749.91478b3d.chunk.css","static/js/749.ddb45e83.chunk.js","static/js/453.04b1fce2.chunk.js","static/css/778.951f8b58.chunk.css","static/js/778.720019d0.chunk.js","static/css/36.e28ab24d.chunk.css","static/js/36.5c550d54.chunk.js"];
 
 const SCOPE_URL = new URL('./', self.registration.scope);
 const SCOPE_PATH = SCOPE_URL.pathname;
