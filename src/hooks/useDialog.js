@@ -13,7 +13,7 @@ const FOCUSABLE_SELECTOR = [
  * Dialog focus management: moves focus inside, traps Tab, closes on Escape,
  * locks body scroll, and restores focus to the trigger on unmount.
  */
-export function useDialog(open, onClose) {
+export function useDialog(open, onClose, initialFocusSelector = null) {
   const containerRef = useRef(null);
   const onCloseRef = useRef(onClose);
 
@@ -36,7 +36,10 @@ export function useDialog(open, onClose) {
 
     const focusTimer = window.setTimeout(() => {
       const focusable = getFocusable();
-      (focusable[0] || container)?.focus?.();
+      const preferred = initialFocusSelector
+        ? container?.querySelector(initialFocusSelector)
+        : null;
+      (preferred || focusable[0] || container)?.focus?.();
     }, 0);
 
     const handleKeyDown = (e) => {
@@ -71,7 +74,7 @@ export function useDialog(open, onClose) {
       document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus?.();
     };
-  }, [open]);
+  }, [open, initialFocusSelector]);
 
   return containerRef;
 }

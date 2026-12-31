@@ -88,6 +88,8 @@ const FloatingChat = () => {
           onBlur={() => setShowTooltip(false)}
           aria-label="Send a message"
           aria-haspopup="dialog"
+          aria-expanded={modalOpen}
+          aria-controls={modalOpen ? 'chat-dialog' : undefined}
         >
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
