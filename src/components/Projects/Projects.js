@@ -2,12 +2,19 @@ import React, { useState, useMemo, useCallback, useEffect, useRef, lazy, Suspens
 import { projects, projectFilters } from '../../data/projectsData';
 import { GitHubIcon } from './Icons';
 import { resolveImg } from './projectsConstants';
+import TrailerSpotlight from './TrailerSpotlight';
 import SmartImage from '../shared/SmartImage';
 import DelayedSkeleton from '../shared/DelayedSkeleton';
 import { ModalSkeleton } from '../shared/SectionSkeletons';
 import './Projects.css';
 
 const ProjectModal = lazy(() => import('./ProjectModal'));
+
+const TrailerBadgePlayIcon = () => (
+  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true">
+    <path d="M8 5.4v13.2a1 1 0 0 0 1.52.85l10.4-6.6a1 1 0 0 0 0-1.7L9.52 4.55A1 1 0 0 0 8 5.4Z" />
+  </svg>
+);
 
 const ProjectImage = ({ src, alt, title }) => {
   const fallback = (
@@ -168,6 +175,11 @@ const Projects = () => {
   const moreProjects = useMemo(() => projects.filter((p) => !p.featured), []);
   const leadProject = featuredProjects[0];
   const sideProjects = featuredProjects.slice(1);
+  const trailerProject = useMemo(() => moreProjects.find((p) => p.trailer) || null, [moreProjects]);
+  const trailerProjectIndex = useMemo(
+    () => (trailerProject ? moreProjects.findIndex((p) => p.id === trailerProject.id) : -1),
+    [moreProjects, trailerProject]
+  );
 
   const updateActiveCompact = useCallback(() => {
     const track = sideTrackRef.current;
@@ -363,7 +375,14 @@ const Projects = () => {
   const getCategoryLabel = (project) =>
     CATEGORY_LABELS[project.categories?.[0]] || 'Project';
 
-  const openModal = useCallback((list, index) => setModalState({ projects: list, index }), []);
+  const openModal = useCallback(
+    (list, index, options = {}) => setModalState({
+      projects: list,
+      index,
+      autoPlayTrailer: Boolean(options.autoPlayTrailer),
+    }),
+    []
+  );
 
   return (
     <section id="projects" className="projects-section" aria-labelledby="projects-heading">
@@ -421,6 +440,15 @@ const Projects = () => {
           )}
         </div>
 
+        {trailerProject && (
+          <TrailerSpotlight
+            project={trailerProject}
+            posterSrc={resolveImg(trailerProject.trailer.poster)}
+            onPlay={() => openModal(moreProjects, trailerProjectIndex, { autoPlayTrailer: true })}
+            onDetails={() => openModal(moreProjects, trailerProjectIndex)}
+          />
+        )}
+
         <div className="more-projects-header">
           <div className="more-projects-heading">
             <h3 className="more-projects-title">More projects</h3>
@@ -469,6 +497,13 @@ const Projects = () => {
                   </div>
 
                   <span className="project-category-badge">{categoryLabel}</span>
+
+                  {project.trailer && (
+                    <span className="project-trailer-badge">
+                      <TrailerBadgePlayIcon />
+                      Trailer · {project.trailer.duration}
+                    </span>
+                  )}
 
                   {project.github && (
                     <div className="project-image-links">
@@ -574,8 +609,11 @@ const Projects = () => {
           <ProjectModal
             projects={modalState.projects}
             currentIndex={modalState.index}
+            autoPlayTrailer={modalState.autoPlayTrailer}
             onClose={() => setModalState(null)}
-            onNavigate={(idx) => setModalState((prev) => (prev ? { ...prev, index: idx } : prev))}
+            onNavigate={(idx) => setModalState((prev) => (
+              prev ? { ...prev, index: idx, autoPlayTrailer: false } : prev
+            ))}
             resolveImg={resolveImg}
           />
         </Suspense>

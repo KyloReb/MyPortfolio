@@ -96,8 +96,26 @@ export const projects = [
     id: 'ictowers',
     title: 'ICTowers',
     description: 'A mobile running-based platform arcade game that merges entertainment with specialized learning in computer technology. The core objective is to boost the player\'s knowledge through an engaging typing experience.',
-    image: 'ICTowers.jpg',
-    screenshots: ['ICTowers.jpg'],
+    image: 'ictowers-trailer-poster.webp',
+    screenshots: ['ictowers-gameplay.webp'],
+    trailer: {
+      label: 'Official gameplay trailer',
+      duration: '1:01',
+      hasAudio: true,
+      poster: 'ictowers-trailer-poster.webp',
+      posterFallback: 'ictowers-trailer-poster.jpg',
+      sources: {
+        desktop: {
+          webm: 'ictowers/ictowers-trailer-1080.webm',
+          mp4: 'ictowers/ictowers-trailer-1080.mp4',
+        },
+        mobile: {
+          webm: 'ictowers/ictowers-trailer-720.webm',
+          mp4: 'ictowers/ictowers-trailer-720.mp4',
+        },
+      },
+      description: 'Gameplay trailer with music and game sound effects.',
+    },
     categories: ['mobile', 'game'],
     tags: ['C#', 'Unity', 'Adobe Photoshop']
   },

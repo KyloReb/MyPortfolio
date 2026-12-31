@@ -36,3 +36,10 @@ export const resolveImg = (filename) => {
     ? `/assets/images/${filename}`
     : `${(process.env.PUBLIC_URL || '.')}/assets/images/${filename}`;
 };
+
+/** Resolves a video filename under `public/assets/videos/`. */
+export const resolveVideo = (filename) => {
+  return process.env.NODE_ENV === 'development'
+    ? `/assets/videos/${filename}`
+    : `${(process.env.PUBLIC_URL || '.')}/assets/videos/${filename}`;
+};

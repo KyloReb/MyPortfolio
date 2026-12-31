@@ -1,0 +1,404 @@
+.trailer-spotlight {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  margin: 0 0 2.35rem;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--primary-color) 30%, var(--border-color));
+  background:
+    radial-gradient(95% 120% at 100% 0%, color-mix(in srgb, var(--primary-color) 12%, transparent) 0%, transparent 58%),
+    radial-gradient(85% 105% at 0% 100%, color-mix(in srgb, var(--secondary-color) 10%, transparent) 0%, transparent 62%),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--card-bg) 86%, var(--primary-color) 14%) 0%,
+      color-mix(in srgb, var(--card-bg) 90%, var(--secondary-color) 10%) 100%
+    );
+  box-shadow:
+    0 22px 48px -30px color-mix(in srgb, var(--primary-color) 55%, transparent),
+    0 8px 22px -18px var(--shadow-color);
+}
+
+.dark-mode .trailer-spotlight {
+  border-color: color-mix(in srgb, var(--primary-color) 38%, var(--border-color));
+  box-shadow:
+    0 24px 52px -28px rgba(0, 0, 0, 0.85),
+    0 8px 22px -16px rgba(0, 0, 0, 0.5);
+}
+
+.trailer-spotlight-media {
+  position: relative;
+  min-width: 0;
+  min-height: 280px;
+  background: #140b0d;
+}
+
+.trailer-spotlight-poster {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #140b0d;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trailer-spotlight-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.trailer-spotlight-poster:hover img {
+  transform: scale(1.035);
+}
+
+.trailer-spotlight-poster:focus-visible {
+  outline: 3px solid var(--primary-text);
+  outline-offset: -3px;
+}
+
+.trailer-spotlight-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(10, 7, 8, 0.34) 0%, transparent 32%, transparent 58%, rgba(10, 7, 8, 0.76) 100%);
+  pointer-events: none;
+}
+
+.trailer-spotlight-badge,
+.trailer-spotlight-runtime {
+  position: absolute;
+  top: 0.85rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(12, 9, 10, 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.trailer-spotlight-badge {
+  left: 0.85rem;
+}
+
+.trailer-spotlight-runtime {
+  right: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.trailer-spotlight-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 70px;
+  height: 70px;
+  padding-left: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.93);
+  color: #1a0f12;
+  box-shadow:
+    0 16px 34px -14px rgba(0, 0, 0, 0.65),
+    0 0 0 8px rgba(255, 255, 255, 0.16);
+  transform: translate(-50%, -50%);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+}
+
+.trailer-spotlight-poster:hover .trailer-spotlight-play {
+  background: #fff;
+  transform: translate(-50%, -50%) scale(1.07);
+}
+
+.trailer-spotlight-poster:active .trailer-spotlight-play {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+
+.trailer-spotlight-caption {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 0.8rem;
+  z-index: 2;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.trailer-spotlight-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 1.5rem 1.65rem 1.45rem;
+}
+
+.trailer-spotlight-kicker {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--primary-text);
+}
+
+.trailer-spotlight-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.2vw, 1.72rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+  color: var(--text-color);
+}
+
+.trailer-spotlight-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.58;
+  color: var(--text-color);
+  opacity: 0.86;
+}
+
+.trailer-spotlight-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.05rem;
+}
+
+.trailer-spotlight-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.24rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary-color) 22%, var(--border-color));
+  background: color-mix(in srgb, var(--card-bg) 74%, transparent);
+  color: var(--text-color);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.trailer-spotlight-chip svg {
+  color: var(--primary-text);
+}
+
+.trailer-spotlight-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.trailer-spotlight-tag {
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: var(--tag-bg);
+  color: var(--tag-text);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.trailer-spotlight-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+.trailer-play-btn,
+.trailer-details-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 46px;
+  padding: 0.62rem 0.95rem;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.trailer-play-btn {
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: #fff;
+  box-shadow: 0 12px 24px -16px color-mix(in srgb, var(--primary-color) 74%, transparent);
+}
+
+.trailer-play-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 28px -16px color-mix(in srgb, var(--primary-color) 82%, transparent);
+}
+
+.trailer-details-btn {
+  border: 1px solid color-mix(in srgb, var(--border-color) 76%, var(--primary-color) 24%);
+  background: color-mix(in srgb, var(--card-bg) 62%, transparent);
+  color: var(--text-color);
+}
+
+.trailer-details-btn:hover {
+  border-color: color-mix(in srgb, var(--primary-color) 45%, var(--border-color));
+  background: color-mix(in srgb, var(--primary-color) 9%, var(--card-bg));
+  color: var(--primary-text);
+}
+
+.trailer-details-btn span {
+  transition: transform 0.2s ease;
+}
+
+.trailer-details-btn:hover span {
+  transform: translateX(2px);
+}
+
+.trailer-play-btn:active,
+.trailer-details-btn:active {
+  transform: scale(0.97);
+}
+
+.trailer-play-btn:focus-visible,
+.trailer-details-btn:focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .trailer-spotlight {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 1.85rem;
+    border-radius: 20px;
+  }
+
+  .trailer-spotlight-media {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .trailer-spotlight-copy {
+    padding: 1.1rem 1.1rem 1.05rem;
+    gap: 0.45rem;
+  }
+
+  .trailer-spotlight-title {
+    font-size: clamp(1.3rem, 5vw, 1.55rem);
+  }
+
+  .trailer-spotlight-desc {
+    font-size: 0.84rem;
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 480px) {
+  .trailer-spotlight {
+    margin-bottom: 1.65rem;
+    border-radius: 18px;
+  }
+
+  .trailer-spotlight-badge,
+  .trailer-spotlight-runtime {
+    top: 0.65rem;
+    padding: 0.22rem 0.46rem;
+    font-size: 0.54rem;
+  }
+
+  .trailer-spotlight-badge {
+    left: 0.65rem;
+  }
+
+  .trailer-spotlight-runtime {
+    right: 0.65rem;
+  }
+
+  .trailer-spotlight-play {
+    width: 56px;
+    height: 56px;
+    padding-left: 3px;
+    box-shadow:
+      0 12px 26px -12px rgba(0, 0, 0, 0.65),
+      0 0 0 6px rgba(255, 255, 255, 0.16);
+  }
+
+  .trailer-spotlight-play svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .trailer-spotlight-caption {
+    left: 0.7rem;
+    bottom: 0.6rem;
+    font-size: 0.68rem;
+  }
+
+  .trailer-spotlight-copy {
+    padding: 0.95rem 0.95rem 0.95rem;
+  }
+
+  .trailer-spotlight-actions {
+    gap: 0.45rem;
+  }
+
+  .trailer-play-btn,
+  .trailer-details-btn {
+    flex: 1;
+    min-height: 44px;
+    padding: 0.58rem 0.55rem;
+    font-size: 0.77rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trailer-spotlight-poster img,
+  .trailer-spotlight-play,
+  .trailer-play-btn,
+  .trailer-details-btn,
+  .trailer-details-btn span {
+    transition: none !important;
+  }
+
+  .trailer-spotlight-poster:hover img,
+  .trailer-spotlight-poster:hover .trailer-spotlight-play,
+  .trailer-play-btn:hover,
+  .trailer-details-btn:hover {
+    transform: none;
+  }
+
+  .trailer-details-btn:hover span {
+    transform: none;
+  }
+}

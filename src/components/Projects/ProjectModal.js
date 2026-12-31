@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, CloseIcon, GitHubIcon } from './Icons';
+import GameTrailer from './GameTrailer';
 import { useDialog } from '../../hooks/useDialog';
 import SmartImage from '../shared/SmartImage';
 import {
@@ -54,11 +55,40 @@ const ModalImage = ({ src, alt, title }) => {
   );
 };
 
-const ProjectModal = ({ projects, currentIndex, onClose, onNavigate, resolveImg }) => {
+const ThumbPlayIcon = () => (
+  <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true">
+    <path d="M8 5.4v13.2a1 1 0 0 0 1.52.85l10.4-6.6a1 1 0 0 0 0-1.7L9.52 4.55A1 1 0 0 0 8 5.4Z" />
+  </svg>
+);
+
+const ProjectModal = ({ projects, currentIndex, onClose, onNavigate, resolveImg, autoPlayTrailer = false }) => {
   const project = projects[currentIndex];
-  const screenshots = project?.screenshots || (project ? [project.image] : []);
-  const [screenshotIdx, setScreenshotIdx] = useState(0);
+  const screenshots = useMemo(
+    () => project?.screenshots || (project ? [project.image] : []),
+    [project]
+  );
+  const mediaItems = useMemo(() => {
+    if (!project) return [];
+    const items = [];
+    if (project.trailer) {
+      items.push({ type: 'video', key: 'trailer', trailer: project.trailer });
+    }
+    screenshots.forEach((src, index) => {
+      items.push({
+        type: 'image',
+        key: `image-${index}`,
+        src,
+        imageNumber: index + 1,
+      });
+    });
+    return items;
+  }, [project, screenshots]);
+
+  const [mediaIdx, setMediaIdx] = useState(0);
+  const [trailerPlaying, setTrailerPlaying] = useState(false);
+  const totalMedia = mediaItems.length;
   const totalScreenshots = screenshots.length;
+  const currentMedia = mediaItems[mediaIdx] || mediaItems[0];
   const dialogRef = useDialog(Boolean(project), onClose);
 
   const hasPrev = currentIndex > 0;
@@ -74,41 +104,53 @@ const ProjectModal = ({ projects, currentIndex, onClose, onNavigate, resolveImg 
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [isSwiping, setIsSwiping] = useState(false);
 
+  const handleTrailerPlayingChange = useCallback((playing) => {
+    setTrailerPlaying(Boolean(playing));
+  }, []);
+
   const goNextProject = useCallback(() => {
     if (hasNext) {
-      setScreenshotIdx(0);
+      setMediaIdx(0);
       onNavigate(currentIndex + 1);
     }
   }, [hasNext, currentIndex, onNavigate]);
 
   const goPrevProject = useCallback(() => {
     if (hasPrev) {
-      setScreenshotIdx(0);
+      setMediaIdx(0);
       onNavigate(currentIndex - 1);
     }
   }, [hasPrev, currentIndex, onNavigate]);
 
-  const nextScreenshot = useCallback(() => {
-    setScreenshotIdx((prev) => (prev + 1) % totalScreenshots);
-  }, [totalScreenshots]);
+  const nextMedia = useCallback(() => {
+    if (totalMedia > 1) setMediaIdx((prev) => (prev + 1) % totalMedia);
+  }, [totalMedia]);
 
-  const prevScreenshot = useCallback(() => {
-    setScreenshotIdx((prev) => (prev - 1 + totalScreenshots) % totalScreenshots);
-  }, [totalScreenshots]);
+  const prevMedia = useCallback(() => {
+    if (totalMedia > 1) setMediaIdx((prev) => (prev - 1 + totalMedia) % totalMedia);
+  }, [totalMedia]);
 
-  /* Arrow keys switch projects */
+  /* Arrow keys switch projects — unless the user is interacting with media controls */
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (trailerPlaying) return;
+      if (e.target instanceof Element && e.target.closest('video, .game-trailer')) return;
       if (e.key === 'ArrowLeft') goPrevProject();
       if (e.key === 'ArrowRight') goNextProject();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [goPrevProject, goNextProject]);
+  }, [goPrevProject, goNextProject, trailerPlaying]);
 
   useEffect(() => {
-    setScreenshotIdx(0);
+    setMediaIdx(0);
+    setTrailerPlaying(false);
   }, [currentIndex]);
+
+  useEffect(() => {
+    setTrailerPlaying(false);
+  }, [mediaIdx]);
 
   useEffect(() => () => {
     dragRef.current.active = false;
@@ -155,13 +197,18 @@ const ProjectModal = ({ projects, currentIndex, onClose, onNavigate, resolveImg 
   const handleTouchStart = (event) => {
     const touch = event.touches[0];
     if (!touch) return;
+    const target = event.target;
+    if (trailerPlaying || (target instanceof Element && target.closest('.game-trailer'))) {
+      swipeRef.current = { active: false, x: 0, y: 0, locked: null };
+      return;
+    }
     swipeRef.current = { active: true, x: touch.clientX, y: touch.clientY, locked: null };
   };
 
   const handleTouchMove = (event) => {
     const swipe = swipeRef.current;
     const touch = event.touches[0];
-    if (!swipe.active || !touch) return;
+    if (!swipe.active || !touch || trailerPlaying) return;
     const dx = touch.clientX - swipe.x;
     const dy = touch.clientY - swipe.y;
 
@@ -253,49 +300,63 @@ const ProjectModal = ({ projects, currentIndex, onClose, onNavigate, resolveImg 
             )}
           </div>
 
-          <div className="project-modal-stage">
+          <div className={`project-modal-stage ${project.trailer ? 'project-modal-stage--trailer' : ''}`}>
             <div className="project-modal-gallery">
-              <div className="project-modal-counter" aria-live="polite">
+              <div className={`project-modal-counter ${currentMedia?.type === 'video' ? 'project-modal-counter--video' : ''}`} aria-live="polite">
                 Project {currentIndex + 1} of {projects.length}
-                {totalScreenshots > 1 ? ` · Screenshot ${screenshotIdx + 1} of ${totalScreenshots}` : ''}
+                {currentMedia?.type === 'video'
+                  ? ` · Trailer${currentMedia.trailer?.duration ? ` · ${currentMedia.trailer.duration}` : ''}`
+                  : totalScreenshots > 1
+                    ? ` · Screenshot ${currentMedia?.imageNumber || 1} of ${totalScreenshots}`
+                    : ''}
               </div>
 
               <div className="project-modal-viewport">
                 <div
                   className="project-modal-track"
-                  style={{ transform: `translateX(-${screenshotIdx * 100}%)` }}
+                  style={{ transform: `translateX(-${mediaIdx * 100}%)` }}
                 >
-                  {screenshots.map((src, i) => (
+                  {mediaItems.map((item, i) => (
                     <div
-                      key={i}
-                      className="project-modal-slide"
-                      aria-hidden={i !== screenshotIdx}
+                      key={item.key}
+                      className={`project-modal-slide ${item.type === 'video' ? 'project-modal-slide--video' : ''}`}
+                      aria-hidden={i !== mediaIdx}
                     >
-                      <ModalImage
-                        src={resolveImg ? resolveImg(src) : src}
-                        alt={`${project.title} screenshot ${i + 1}`}
-                        title={project.title}
-                      />
+                      {item.type === 'video' ? (
+                        <GameTrailer
+                          trailer={item.trailer}
+                          title={project.title}
+                          active={i === mediaIdx}
+                          autoPlay={autoPlayTrailer && i === 0}
+                          onPlayingChange={handleTrailerPlayingChange}
+                        />
+                      ) : (
+                        <ModalImage
+                          src={resolveImg ? resolveImg(item.src) : item.src}
+                          alt={`${project.title} screenshot ${item.imageNumber}`}
+                          title={project.title}
+                        />
+                      )}
                     </div>
                   ))}
                 </div>
               </div>
 
-              {totalScreenshots > 1 && (
+              {totalMedia > 1 && (
                 <>
                   <button
                     type="button"
                     className="project-modal-shot-btn prev"
-                    onClick={prevScreenshot}
-                    aria-label="Previous screenshot"
+                    onClick={prevMedia}
+                    aria-label="Previous media"
                   >
                     <ChevronLeft size={18} />
                   </button>
                   <button
                     type="button"
                     className="project-modal-shot-btn next"
-                    onClick={nextScreenshot}
-                    aria-label="Next screenshot"
+                    onClick={nextMedia}
+                    aria-label="Next media"
                   >
                     <ChevronRight size={18} />
                   </button>
@@ -303,23 +364,36 @@ const ProjectModal = ({ projects, currentIndex, onClose, onNavigate, resolveImg 
               )}
             </div>
 
-            {totalScreenshots > 1 && (
-              <div className="project-modal-thumbs" aria-label="Screenshots">
-                {screenshots.map((src, i) => (
+            {totalMedia > 1 && (
+              <div className="project-modal-thumbs" aria-label="Project media">
+                {mediaItems.map((item, i) => (
                   <button
-                    key={i}
+                    key={item.key}
                     type="button"
-                    className={`project-modal-thumb ${i === screenshotIdx ? 'active' : ''}`}
-                    onClick={() => setScreenshotIdx(i)}
-                    aria-label={`Show screenshot ${i + 1}`}
-                    aria-current={i === screenshotIdx ? 'true' : undefined}
+                    className={`project-modal-thumb ${i === mediaIdx ? 'active' : ''} ${item.type === 'video' ? 'project-modal-thumb--video' : ''}`}
+                    onClick={() => setMediaIdx(i)}
+                    aria-label={
+                      item.type === 'video'
+                        ? `Show trailer${item.trailer?.duration ? ` (${item.trailer.duration})` : ''}`
+                        : `Show screenshot ${item.imageNumber}`
+                    }
+                    aria-current={i === mediaIdx ? 'true' : undefined}
                   >
                     <img
-                      src={resolveImg ? resolveImg(src) : src}
+                      src={
+                        item.type === 'video'
+                          ? resolveImg(item.trailer.poster)
+                          : (resolveImg ? resolveImg(item.src) : item.src)
+                      }
                       alt=""
                       loading="lazy"
                       aria-hidden="true"
                     />
+                    {item.type === 'video' && (
+                      <span className="project-modal-thumb-play" aria-hidden="true">
+                        <ThumbPlayIcon />
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
