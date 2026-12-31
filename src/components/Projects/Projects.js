@@ -388,6 +388,7 @@ const Projects = () => {
 
   return (
     <section id="projects" className="projects-section" aria-labelledby="projects-heading">
+      <div className="section-atmosphere section-atmosphere--projects" aria-hidden="true" />
       <div className="projects-container">
         <h2 id="projects-heading" className="projects-section-title">My Projects</h2>
         <p className="projects-section-subtitle">

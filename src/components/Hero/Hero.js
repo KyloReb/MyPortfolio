@@ -225,7 +225,7 @@ const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
               </p>
               <span className="hero-status-pill">
                 <span className="hero-status-dot" aria-hidden="true" />
-                Currently at Infoserve <span aria-hidden="true">·</span> Open to connecting
+                Currently at Nationlink <span aria-hidden="true">·</span> Open to connecting
               </span>
             </motion.div>
 
@@ -242,8 +242,7 @@ const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
 
             <motion.p className="hero-intro" variants={itemVariants}>
               I build <strong>production fintech systems</strong> with .NET and React —
-              workflow automation, reporting, and 24/7 ATM/POS/EMV operations at
-              Nationlink/Infoserve Inc.
+              workflow automation, reporting, and 24/7 ATM/POS/EMV operations at Nationlink.
             </motion.p>
 
             <motion.div className="hero-actions" variants={itemVariants}>
@@ -341,7 +340,7 @@ const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
                 <span className="hero-role-float-eyebrow">Current role</span>
               </div>
               <strong className="hero-role-float-title">Digital Network Associate</strong>
-              <span className="hero-role-float-company">Infoserve Inc. (Nationlink)</span>
+              <span className="hero-role-float-company">Nationlink</span>
               <span className="hero-role-float-date">Jul 2024 – Present</span>
             </div>
           </motion.div>

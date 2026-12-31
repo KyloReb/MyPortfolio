@@ -3,7 +3,7 @@ const BASE_URL = process.env.PUBLIC_URL;
 export const experienceData = [
     {
         id: 1,
-        company: "Infoserve Inc. (Nationlink)",
+        company: "Nationlink",
         role: "Digital Network Associate",
         date: "Jul 2024 – Present",
         description: "Developing and maintaining business intelligence and CRM web applications using ASP.NET MVC/Core and Web API, integrating interactive dashboards and automated email notifications. Performing NOC duties ensuring 24/7 system uptime for ATM, POS, and EMV networks, and generating daily performance reports for internal analytics.",
@@ -33,7 +33,7 @@ export const experienceData = [
     },
     {
         id: 2,
-        company: "Infoserve Inc. (Nationlink)",
+        company: "Nationlink",
         role: "IT Intern",
         date: "Feb 2024 – Jun 2024",
         description: "Developed a prototype for the company's POS device, crafted 3D models, and designed ATM cards.",

@@ -106,6 +106,7 @@ const Contact = () => {
 
   return (
     <section id="contact" className="contact-section" aria-labelledby="contact-heading">
+      <div className="section-atmosphere section-atmosphere--contact" aria-hidden="true" />
       <div className="container">
         <h2 id="contact-heading" className="section-title">Get In Touch</h2>
 
