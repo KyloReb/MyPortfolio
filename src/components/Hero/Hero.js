@@ -1,4 +1,4 @@
-import React, { useState, useRef, lazy, Suspense } from 'react';
+import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useScrollToSection } from '../../hooks/useScrollToSection';
 import SmartImage from '../shared/SmartImage';
@@ -52,13 +52,12 @@ const portraitVariants = {
 };
 
 const ContributionStrip = ({ github, onViewActivity }) => {
-  const { status, total, allTimeTotal, activeDays, weeks, weeklyCounts, peakWeek } = github;
-  const completeWeeks = weeks.filter((week) => week.every(Boolean));
-  const sparkWeeks = weeklyCounts.slice(-52);
+  const { status, total, allTimeTotal, activeDays, weeklyCounts, peakWeek } = github;
+  const sparkWeeks = weeklyCounts.slice(-28);
 
   return (
     <div
-      className="hero-contributions"
+      className="hero-contributions hero-contributions--compact"
       role="group"
       aria-label={
         status === 'success'
@@ -66,12 +65,13 @@ const ContributionStrip = ({ github, onViewActivity }) => {
           : 'GitHub activity'
       }
     >
-      <span className="hero-contrib-label">
-        <span className="hero-contrib-label-full">
-          GitHub Contributions<span className="hero-contrib-period"> · Last Year</span>
-        </span>
-        <span className="hero-contrib-label-short">GitHub Activity</span>
-      </span>
+      <div className="hero-contrib-top">
+        <span className="hero-contrib-label">GitHub activity</span>
+        <button type="button" className="hero-contrib-link" onClick={onViewActivity}>
+          View activity
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
 
       {status === 'loading' && (
         <span className="hero-contrib-loading-note">Loading GitHub activity…</span>
@@ -80,53 +80,105 @@ const ContributionStrip = ({ github, onViewActivity }) => {
         <span className="hero-contrib-error">GitHub activity unavailable right now.</span>
       )}
       {status === 'success' && (
-        <div className="hero-contrib-stats">
-          <span><strong>{total.toLocaleString()}</strong> last year</span>
-          <span><strong>{allTimeTotal.toLocaleString()}</strong> all-time</span>
-        </div>
-      )}
-
-      {status === 'success' && (
-        <div className="hero-contrib-heatmap" aria-hidden="true">
-          {completeWeeks.map((week, weekIndex) => (
-            <div className="hero-contrib-week" key={weekIndex}>
-              {week.map((day) => (
-                <span
-                  key={day.date}
-                  className={`hero-contrib-day level-${day.level ?? 0}`}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {status === 'success' && (
-        <div className="hero-contrib-sparkline" aria-hidden="true">
-          {sparkWeeks.map((count, index) => (
-            <span
-              key={index}
-              className={`hero-contrib-bar ${count === peakWeek ? 'is-peak' : ''} ${count === 0 ? 'is-empty' : ''}`}
-              style={{ '--bar-h': `${Math.max(8, Math.round((count / peakWeek) * 100))}%` }}
-            />
-          ))}
+        <div className="hero-contrib-body">
+          <div className="hero-contrib-stats">
+            <span><strong>{total.toLocaleString()}</strong> last year</span>
+            <span><strong>{allTimeTotal.toLocaleString()}</strong> all-time</span>
+          </div>
+          <div className="hero-contrib-sparkline" aria-hidden="true">
+            {sparkWeeks.map((count, index) => (
+              <span
+                key={index}
+                className={`hero-contrib-bar ${count === peakWeek ? 'is-peak' : ''} ${count === 0 ? 'is-empty' : ''}`}
+                style={{ '--bar-h': `${Math.max(8, Math.round((count / peakWeek) * 100))}%` }}
+              />
+            ))}
+          </div>
         </div>
       )}
 
       {status === 'loading' && (
         <div className="hero-contrib-skeleton" aria-hidden="true">
-          {Array.from({ length: 20 }).map((_, index) => (
+          {Array.from({ length: 28 }).map((_, index) => (
             <span key={index} />
           ))}
         </div>
       )}
-
-      <button type="button" className="hero-contrib-link" onClick={onViewActivity}>
-        <span className="hero-contrib-link-full">View detailed activity</span>
-        <span className="hero-contrib-link-short">Details</span>
-        <span aria-hidden="true">→</span>
-      </button>
     </div>
+  );
+};
+
+const MetricValue = ({ end, prefix = '', suffix = '', reduceMotion }) => {
+  const valueRef = useRef(null);
+  const [value, setValue] = useState(reduceMotion ? end : 0);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      setValue(end);
+      return undefined;
+    }
+
+    if (typeof window.requestAnimationFrame !== 'function') {
+      setValue(end);
+      return undefined;
+    }
+
+    const node = valueRef.current;
+    if (!node) return undefined;
+
+    let rafId = null;
+    let observer = null;
+    let started = false;
+
+    const run = () => {
+      if (started) return;
+      started = true;
+      const duration = 900;
+      const startTime = performance.now();
+
+      const step = (now) => {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setValue(Math.round(end * eased));
+        if (progress < 1) {
+          rafId = window.requestAnimationFrame(step);
+        }
+      };
+
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    if (typeof IntersectionObserver === 'undefined') {
+      run();
+    } else {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            run();
+            observer?.disconnect();
+          }
+        },
+        { threshold: 0.2 }
+      );
+      observer.observe(node);
+    }
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+    };
+  }, [end, reduceMotion]);
+
+  const finalText = `${prefix}${end}${suffix}`;
+
+  return (
+    <span className="hero-metric-number">
+      <span className="sr-only">{finalText}</span>
+      <span className="hero-metric-ghost" aria-hidden="true">{finalText}</span>
+      <span ref={valueRef} className="hero-metric-animated" aria-hidden="true">
+        {prefix}{value}{suffix}
+      </span>
+    </span>
   );
 };
 
@@ -159,6 +211,7 @@ const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
       </div>
 
       {/* ---- Ambient background ---- */}
+      <div className="hero-bg-grid" aria-hidden="true" />
       <div className="hero-bg-element hero-bg-1" aria-hidden="true" />
       <div className="hero-bg-element hero-bg-2" aria-hidden="true" />
       <div className="hero-bg-element hero-bg-3" aria-hidden="true" />
@@ -166,6 +219,16 @@ const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
       <div className="hero-container">
         <motion.div className="hero-grid" variants={containerVariants} {...animationProps}>
           <div className="hero-copy">
+            <motion.div className="hero-topline" variants={itemVariants}>
+              <p className="hero-eyebrow">
+                Full-Stack Developer <span aria-hidden="true">·</span> Fintech &amp; 24/7 NOC
+              </p>
+              <span className="hero-status-pill">
+                <span className="hero-status-dot" aria-hidden="true" />
+                Currently at Infoserve <span aria-hidden="true">·</span> Open to connecting
+              </span>
+            </motion.div>
+
             <motion.h1
               className="hero-greeting"
               variants={itemVariants}
@@ -177,35 +240,55 @@ const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
               </span>
             </motion.h1>
 
-            <motion.p className="hero-role" variants={itemVariants}>
-              <span className="hero-role-primary">Full-Stack Developer</span>
-              <span className="hero-role-sep" aria-hidden="true">·</span>
-              <span className="hero-role-secondary">
-                .NET / React <span aria-hidden="true">·</span> Fintech &amp; 24/7 Network Operations
-              </span>
-            </motion.p>
-
             <motion.p className="hero-intro" variants={itemVariants}>
-              I build and maintain production fintech systems at Nationlink/Infoserve Inc. —
-              ASP.NET/React.js web apps, workflow automation, and 24/7 ATM/POS/EMV operations.
+              I build <strong>production fintech systems</strong> with .NET and React —
+              workflow automation, reporting, and 24/7 ATM/POS/EMV operations at
+              Nationlink/Infoserve Inc.
             </motion.p>
 
             <motion.div className="hero-actions" variants={itemVariants}>
               <button
                 type="button"
+                className="hero-primary-btn"
+                onClick={() => scrollToSection('projects')}
+              >
+                View Projects
+                <span className="hero-btn-arrow" aria-hidden="true">→</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setShowResume(true)}
-                className={`resume-chip-button ${darkMode ? 'dark-mode' : ''}`}
+                className="hero-secondary-btn"
                 aria-label="View my resume"
               >
                 View Resume
               </button>
-              <button
-                type="button"
-                className="hero-secondary-btn"
-                onClick={() => scrollToSection('projects')}
-              >
-                View Projects
-              </button>
+            </motion.div>
+
+            <motion.div
+              className="hero-metrics"
+              variants={itemVariants}
+              role="list"
+              aria-label="Career highlights"
+            >
+              <div className="hero-metric" role="listitem">
+                <span className="hero-metric-value">
+                  <MetricValue end={2} suffix="+" reduceMotion={Boolean(reduceMotion)} />
+                </span>
+                <span className="hero-metric-label">Years in production fintech</span>
+              </div>
+              <div className="hero-metric" role="listitem">
+                <span className="hero-metric-value">
+                  <MetricValue end={24} suffix="/7" reduceMotion={Boolean(reduceMotion)} />
+                </span>
+                <span className="hero-metric-label">ATM · POS · EMV operations</span>
+              </div>
+              <div className="hero-metric" role="listitem">
+                <span className="hero-metric-value">
+                  <MetricValue end={19} suffix="K+" reduceMotion={Boolean(reduceMotion)} />
+                </span>
+                <span className="hero-metric-label">Report lines indexed</span>
+              </div>
             </motion.div>
 
             <motion.div className="skills-highlights-section" variants={itemVariants}>
@@ -221,6 +304,7 @@ const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
           </div>
 
           <motion.div className="hero-portrait" variants={portraitVariants}>
+            <div className="hero-portrait-halo" aria-hidden="true" />
             <div className="hero-portrait-frame">
               <div className="hero-image-container">
                 <SmartImage
@@ -243,6 +327,22 @@ const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
                   fetchPriority="high"
                 />
               </div>
+            </div>
+
+            <div className="hero-role-float">
+              <div className="hero-role-float-top">
+                <img
+                  src={`${process.env.PUBLIC_URL}/assets/images/nlkLogo.png`}
+                  alt=""
+                  className="hero-role-float-logo"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span className="hero-role-float-eyebrow">Current role</span>
+              </div>
+              <strong className="hero-role-float-title">Digital Network Associate</strong>
+              <span className="hero-role-float-company">Infoserve Inc. (Nationlink)</span>
+              <span className="hero-role-float-date">Jul 2024 – Present</span>
             </div>
           </motion.div>
         </motion.div>
