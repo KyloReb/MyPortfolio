@@ -6,6 +6,7 @@ export const coreSkillGroups = [
     label: 'Backend',
     skills: [
       { name: 'C#', icon: `${DEVICON}/csharp/csharp-original.svg` },
+      { name: 'Visual Basic', icon: `${DEVICON}/visualbasic/visualbasic-original.svg` },
       { name: 'ASP.NET', icon: `${DEVICON}/dot-net/dot-net-original.svg` },
       { name: 'ASP.NET MVC' },
       { name: 'ASP.NET Web API' },
@@ -17,6 +18,7 @@ export const coreSkillGroups = [
     skills: [
       { name: 'React.js', icon: `${DEVICON}/react/react-original.svg` },
       { name: 'Blazor', icon: `${DEVICON}/blazor/blazor-original.svg` },
+      { name: 'Tailwind CSS', icon: `${DEVICON}/tailwindcss/tailwindcss-original.svg` },
       { name: 'JavaScript', icon: `${DEVICON}/javascript/javascript-original.svg` },
       { name: 'HTML/CSS', icon: `${DEVICON}/html5/html5-original.svg` },
     ],
