@@ -390,63 +390,188 @@
   color: var(--text-color);
 }
 
-.github-period-field {
+.github-period-menu {
   position: relative;
   display: inline-flex;
+  margin-top: 0.08rem;
+}
+
+.github-period-trigger {
+  display: inline-flex;
   align-items: center;
-}
-
-.github-period-field::after {
-  content: "";
-  position: absolute;
-  right: 0.15rem;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  border-right: 2px solid var(--primary-text);
-  border-bottom: 2px solid var(--primary-text);
-  transform: translateY(-68%) rotate(45deg);
-  pointer-events: none;
-  transition: transform 0.18s ease, border-color 0.18s ease;
-}
-
-.github-period-field:hover::after,
-.github-period-field:focus-within::after {
-  border-color: var(--primary-color);
-}
-
-.github-period-select {
-  appearance: none;
-  -webkit-appearance: none;
-  max-width: 100%;
-  margin: 0;
-  padding: 0 1.35rem 0 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
+  gap: 0.42rem;
+  min-height: 42px;
+  padding: 0.34rem 0.36rem 0.34rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--border-color) 70%, var(--primary-color) 30%);
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--card-bg) 94%, var(--primary-color) 6%) 0%,
+      color-mix(in srgb, var(--card-bg) 96%, var(--secondary-color) 4%) 100%
+    );
   color: var(--text-color);
   font-family: inherit;
-  font-size: 1.1rem;
+  font-size: 1.02rem;
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.2;
   letter-spacing: -0.01em;
   cursor: pointer;
-  transition: color 0.18s ease;
+  box-shadow:
+    0 10px 24px -18px color-mix(in srgb, var(--primary-color) 58%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
 }
 
-.github-period-select:hover {
+.github-period-trigger > svg {
+  flex-shrink: 0;
   color: var(--primary-text);
 }
 
-.github-period-select:focus-visible {
-  outline: 2px solid var(--primary-text);
-  outline-offset: 3px;
+.github-period-trigger:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--primary-color) 52%, var(--border-color));
+  box-shadow:
+    0 14px 28px -18px color-mix(in srgb, var(--primary-color) 68%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
-.github-period-select option {
-  background: var(--card-bg);
+.github-period-trigger:active {
+  transform: scale(0.985);
+}
+
+.github-period-trigger:focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 2px;
+}
+
+.github-period-trigger[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--primary-color) 58%, var(--border-color));
+}
+
+.github-period-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+  color: var(--primary-text);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.github-period-trigger[aria-expanded="true"] .github-period-chevron {
+  transform: rotate(180deg);
+}
+
+.github-period-list {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  z-index: 40;
+  width: min(252px, calc(100vw - 3rem));
+  max-height: min(340px, 60vh);
+  overflow-y: auto;
+  padding: 0.38rem;
+  margin: 0;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--border-color) 70%, var(--primary-color) 30%);
+  background: color-mix(in srgb, var(--card-bg) 94%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 26px 54px -26px var(--shadow-color),
+    0 10px 24px -18px rgba(0, 0, 0, 0.35);
+  animation: githubMenuIn 0.16s ease both;
+}
+
+@keyframes githubMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.github-period-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.42rem 0.55rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
   color: var(--text-color);
+  font-family: inherit;
+  font-size: 0.82rem;
   font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.github-period-option:hover,
+.github-period-option:focus-visible {
+  background: color-mix(in srgb, var(--primary-color) 9%, transparent);
+  outline: none;
+}
+
+.github-period-option.is-selected {
+  background: color-mix(in srgb, var(--primary-color) 13%, transparent);
+  color: var(--primary-text);
+  font-weight: 700;
+}
+
+.github-period-option-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-width: 0;
+}
+
+.github-period-option-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--primary-text);
+}
+
+.github-period-option-count {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-color);
+  opacity: 0.58;
+  font-variant-numeric: tabular-nums;
+}
+
+.github-period-option.is-selected .github-period-option-count {
+  color: var(--primary-text);
+  opacity: 0.8;
+}
+
+.dark-mode .github-period-trigger {
+  box-shadow:
+    0 12px 24px -18px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.dark-mode .github-period-list {
+  box-shadow: 0 26px 54px -24px rgba(0, 0, 0, 0.9);
 }
 
 .github-panel-hint {
@@ -939,8 +1064,43 @@
     font-size: 0.95rem;
   }
 
-  .github-period-select {
-    font-size: 0.98rem;
+  .github-period-trigger {
+    min-height: 44px;
+    padding: 0.34rem 0.34rem 0.34rem 0.64rem;
+    font-size: 0.96rem;
+  }
+
+  .github-period-list {
+    width: min(246px, calc(100vw - 2.5rem));
+  }
+
+  .github-heatmap-halves {
+    display: flex;
+    flex-direction: column;
+    gap: 0.72rem;
+  }
+
+  .github-heatmap-half {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    min-width: 0;
+  }
+
+  .github-half-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .github-half-label {
+    font-size: 0.6rem;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
   }
 
   .github-panel-hint {
@@ -951,7 +1111,7 @@
 
   .github-heatmap-scroll {
     overflow: visible;
-    padding: 0.05rem 0 0.25rem;
+    padding: 0.05rem 0 0.1rem;
   }
 
   .github-heatmap-inner {
@@ -963,11 +1123,21 @@
     display: none;
   }
 
-  .github-heatmap {
+  .github-months.github-months--half {
     display: grid;
-    grid-template-columns: repeat(27, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--half-weeks, 27), minmax(0, 1fr));
     column-gap: 2px;
-    row-gap: 8px;
+    min-height: 14px;
+    margin-bottom: 2px;
+    font-size: 0.56rem;
+    opacity: 0.56;
+  }
+
+  .github-heatmap--half {
+    display: grid;
+    grid-template-columns: repeat(var(--half-weeks, 27), minmax(0, 1fr));
+    column-gap: 2px;
+    row-gap: 0;
     width: 100%;
   }
 
@@ -1291,5 +1461,22 @@
 
   .github-stat:not(.github-stat--alltime) .github-stat-label {
     font-size: 0.63rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .github-period-list {
+    animation: none !important;
+  }
+
+  .github-period-trigger,
+  .github-period-chevron,
+  .github-period-option {
+    transition: none !important;
+  }
+
+  .github-period-trigger:hover,
+  .github-period-trigger:active {
+    transform: none;
   }
 }

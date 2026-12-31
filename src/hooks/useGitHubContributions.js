@@ -142,6 +142,37 @@ function getFirstContributionYear(allPayload) {
   return Number.isNaN(year) ? null : year;
 }
 
+function buildHalves(days, calendarYear = false) {
+  const sorted = [...days]
+    .filter(Boolean)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (!sorted.length) return [];
+
+  let firstHalf;
+  let secondHalf;
+  if (calendarYear) {
+    firstHalf = sorted.filter((day) => new Date(`${day.date}T00:00:00`).getMonth() < 6);
+    secondHalf = sorted.filter((day) => new Date(`${day.date}T00:00:00`).getMonth() >= 6);
+  } else {
+    const midpoint = Math.ceil(sorted.length / 2);
+    firstHalf = sorted.slice(0, midpoint);
+    secondHalf = sorted.slice(midpoint);
+  }
+
+  const labels = calendarYear
+    ? ['Jan – Jun', 'Jul – Dec']
+    : ['Earlier 6 months', 'Recent 6 months'];
+
+  return [firstHalf, secondHalf].map((halfDays, index) => {
+    const halfWeeks = buildWeeks(halfDays);
+    return {
+      label: labels[index],
+      weeks: halfWeeks,
+      monthLabels: getMonthLabels(halfWeeks),
+    };
+  });
+}
+
 function getContributionHighlights(contributions, weeklyCounts) {
   const monthTotals = new Map();
   const weekdayTotals = new Array(7).fill(0);
@@ -281,6 +312,10 @@ export function useGitHubContributions() {
     () => getContributionHighlights(contributions || [], weeklyCounts),
     [contributions, weeklyCounts]
   );
+  const halves = useMemo(
+    () => buildHalves(contributions || [], false),
+    [contributions]
+  );
 
   const availableYears = useMemo(
     () => getYearKeys(state.data?.all?.total)
@@ -314,6 +349,7 @@ export function useGitHubContributions() {
         activeDays: yearStreaks.activeDays,
         longestStreak: yearStreaks.longest,
         highlights: getContributionHighlights(sorted, yearWeeklyCounts),
+        halves: buildHalves(sorted, true),
       };
     });
     return result;
@@ -332,6 +368,7 @@ export function useGitHubContributions() {
     weeklyCounts,
     peakWeek,
     monthLabels,
+    halves,
     availableYears,
     yearActivity,
     retry,

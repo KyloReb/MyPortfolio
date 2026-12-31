@@ -49,6 +49,18 @@ const ArrowUpRightIcon = ({ size = 15 }) => (
   </svg>
 );
 
+const ChevronDownIcon = ({ size = 14 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+
+const CheckIcon = ({ size = 15 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 6 9 17l-5-5" />
+  </svg>
+);
+
 const formatDayDate = (dateStr) => {
   if (!dateStr) return '';
   const date = new Date(`${dateStr}T00:00:00`);
@@ -132,6 +144,7 @@ const GitHubContributions = ({ github }) => {
     longestStreak,
     weeks,
     monthLabels,
+    halves = [],
     retry,
     profileUrl,
     availableYears = [],
@@ -143,9 +156,19 @@ const GitHubContributions = ({ github }) => {
   const [pinnedDate, setPinnedDate] = useState(null);
   const [tooltipPos, setTooltipPos] = useState({ left: 0, top: 0, date: null });
   const [selectedPeriod, setSelectedPeriod] = useState('last');
+  const [periodMenuOpen, setPeriodMenuOpen] = useState(false);
+  const [activeOptionIndex, setActiveOptionIndex] = useState(0);
+  const [isMobileHeatmap, setIsMobileHeatmap] = useState(() => (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(max-width: 767px)').matches
+  ));
 
   const heatmapCardRef = useRef(null);
   const heatmapStageRef = useRef(null);
+  const periodMenuRef = useRef(null);
+  const periodTriggerRef = useRef(null);
+  const periodOptionRefs = useRef([]);
 
   const selectedYear = selectedPeriod !== 'last' && yearActivity?.[selectedPeriod]
     ? selectedPeriod
@@ -154,16 +177,90 @@ const GitHubContributions = ({ github }) => {
   const activeWeeks = yearData?.weeks || weeks;
   const activeMonthLabels = yearData?.monthLabels || monthLabels;
   const activeHighlights = yearData?.highlights || highlights;
+  const activeHalves = yearData?.halves || halves;
   const periodTotal = yearData?.total ?? total;
   const periodActiveDays = yearData?.activeDays ?? activeDays;
   const periodLongestStreak = yearData?.longestStreak ?? longestStreak;
   const periodLabel = selectedYear === 'last' ? 'Last 12 months' : selectedYear;
+
+  const periodOptions = useMemo(() => [
+    { value: 'last', label: 'Last 12 months', count: total },
+    ...availableYears.map((year) => ({
+      value: String(year),
+      label: String(year),
+      count: yearActivity?.[String(year)]?.total ?? 0,
+    })),
+  ], [availableYears, total, yearActivity]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const mediaQuery = window.matchMedia('(max-width: 767px)');
+    const syncLayout = () => setIsMobileHeatmap(mediaQuery.matches);
+    syncLayout();
+    mediaQuery.addEventListener?.('change', syncLayout);
+    return () => mediaQuery.removeEventListener?.('change', syncLayout);
+  }, []);
 
   useEffect(() => {
     setHoverDate(null);
     setFocusedDate(null);
     setPinnedDate(null);
   }, [selectedYear]);
+
+  useEffect(() => {
+    if (!periodMenuOpen) return undefined;
+    const selectedIndex = Math.max(
+      0,
+      periodOptions.findIndex((option) => option.value === selectedYear)
+    );
+    setActiveOptionIndex(selectedIndex);
+    const focusTimer = window.setTimeout(() => {
+      periodOptionRefs.current[selectedIndex]?.focus();
+    }, 0);
+    const handlePointerDown = (event) => {
+      if (periodMenuRef.current && !periodMenuRef.current.contains(event.target)) {
+        setPeriodMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [periodMenuOpen, periodOptions, selectedYear]);
+
+  const choosePeriod = useCallback((value) => {
+    setSelectedPeriod(value);
+    setPeriodMenuOpen(false);
+    window.requestAnimationFrame(() => periodTriggerRef.current?.focus());
+  }, []);
+
+  const handlePeriodMenuKeyDown = (event) => {
+    const optionCount = periodOptions.length;
+    if (!optionCount) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setPeriodMenuOpen(false);
+      periodTriggerRef.current?.focus();
+      return;
+    }
+    if (event.key === 'Tab') {
+      setPeriodMenuOpen(false);
+      return;
+    }
+
+    let nextIndex = activeOptionIndex;
+    if (event.key === 'ArrowDown') nextIndex = (activeOptionIndex + 1) % optionCount;
+    else if (event.key === 'ArrowUp') nextIndex = (activeOptionIndex - 1 + optionCount) % optionCount;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = optionCount - 1;
+    else return;
+
+    event.preventDefault();
+    setActiveOptionIndex(nextIndex);
+    periodOptionRefs.current[nextIndex]?.focus();
+  };
 
   const days = useMemo(() => activeWeeks.flat().filter(Boolean), [activeWeeks]);
   const daysByDate = useMemo(() => new Map(days.map((day) => [day.date, day])), [days]);
@@ -274,6 +371,46 @@ const GitHubContributions = ({ github }) => {
       heatmapStageRef.current?.querySelector(`[data-date="${nextDate}"]`)?.focus();
     });
   }, [days]);
+
+  const renderWeeks = (weekList) => weekList.map((week, weekIndex) => (
+    <div
+      className="github-week"
+      key={weekIndex}
+      style={{ '--week-index': Math.min(weekIndex, 26) }}
+    >
+      {week.map((day, dayIndex) =>
+        day ? (
+          <button
+            key={day.date}
+            type="button"
+            data-date={day.date}
+            className={`github-day github-day--button level-${day.level ?? 0} ${pinnedDate === day.date ? 'is-pinned' : ''} ${displayDay?.date === day.date ? 'is-current' : ''}`}
+            aria-label={`${formatDayDate(day.date)}: ${formatContributionCount(day.count)}`}
+            aria-pressed={pinnedDate === day.date}
+            tabIndex={day.date === focusTabDate ? 0 : -1}
+            onFocus={() => setFocusedDate(day.date)}
+            onBlur={() => setFocusedDate((prev) => (prev === day.date ? null : prev))}
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse') setHoverDate(day.date);
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType === 'mouse') {
+                setHoverDate((prev) => (prev === day.date ? null : prev));
+              }
+            }}
+            onClick={() => setPinnedDate((prev) => (prev === day.date ? null : day.date))}
+            onKeyDown={(event) => handleDayKeyDown(event, day.date)}
+          />
+        ) : (
+          <span
+            key={`empty-${dayIndex}`}
+            className="github-day level-0 github-day-empty"
+            aria-hidden="true"
+          />
+        )
+      )}
+    </div>
+  ));
 
   return (
     <section id="github" className="github-section" aria-labelledby="github-heading">
@@ -403,19 +540,65 @@ const GitHubContributions = ({ github }) => {
               <div className="github-panel-head">
                 <div>
                   <p className="github-panel-kicker">Daily activity</p>
-                  <div className="github-period-field">
-                    <label className="sr-only" htmlFor="github-period-select">Contribution period</label>
-                    <select
-                      id="github-period-select"
-                      className="github-period-select"
-                      value={selectedYear}
-                      onChange={(event) => setSelectedPeriod(event.target.value)}
+                  <div className="github-period-menu" ref={periodMenuRef}>
+                    <button
+                      ref={periodTriggerRef}
+                      type="button"
+                      className="github-period-trigger"
+                      aria-haspopup="listbox"
+                      aria-expanded={periodMenuOpen}
+                      aria-controls="github-period-listbox"
+                      onClick={() => setPeriodMenuOpen((open) => !open)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                          event.preventDefault();
+                          setPeriodMenuOpen(true);
+                        } else if (event.key === 'Escape') {
+                          setPeriodMenuOpen(false);
+                        }
+                      }}
                     >
-                      <option value="last">Last 12 months</option>
-                      {availableYears.map((year) => (
-                        <option key={year} value={String(year)}>{year}</option>
-                      ))}
-                    </select>
+                      <CalendarIcon size={14} />
+                      <span>{periodLabel}</span>
+                      <span className="github-period-chevron" aria-hidden="true">
+                        <ChevronDownIcon size={12} />
+                      </span>
+                    </button>
+
+                    {periodMenuOpen && (
+                      <div
+                        id="github-period-listbox"
+                        className="github-period-list"
+                        role="listbox"
+                        aria-label="Contribution period"
+                        onKeyDown={handlePeriodMenuKeyDown}
+                      >
+                        {periodOptions.map((option, index) => {
+                          const selected = option.value === selectedYear;
+                          return (
+                            <button
+                              key={option.value}
+                              ref={(node) => { periodOptionRefs.current[index] = node; }}
+                              type="button"
+                              role="option"
+                              aria-selected={selected}
+                              tabIndex={-1}
+                              className={`github-period-option ${selected ? 'is-selected' : ''}`.trim()}
+                              onMouseEnter={() => setActiveOptionIndex(index)}
+                              onClick={() => choosePeriod(option.value)}
+                            >
+                              <span className="github-period-option-main">
+                                <span className="github-period-option-check" aria-hidden="true">
+                                  {selected && <CheckIcon size={14} />}
+                                </span>
+                                <span>{option.label}</span>
+                              </span>
+                              <span className="github-period-option-count">{option.count.toLocaleString()}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 </div>
                 <p className="github-panel-hint">Hover, tap, or use arrow keys</p>
@@ -428,66 +611,66 @@ const GitHubContributions = ({ github }) => {
               ) : (
                 <>
                   <div className="github-heatmap-stage" ref={heatmapStageRef}>
-                    <div className="github-heatmap-scroll">
-                      <div className="github-heatmap-inner">
-                        <div className="github-months" aria-hidden="true">
-                          {activeMonthLabels.map(({ weekIndex, label }) => (
-                            <span
-                              key={`${label}-${weekIndex}`}
-                              className="github-month"
-                              style={{ gridColumnStart: weekIndex + 1 }}
-                            >
-                              {label}
-                            </span>
-                          ))}
-                        </div>
-                        <div
-                          className="github-heatmap"
-                          role="group"
-                          aria-label={`Daily contributions for ${selectedYear === 'last' ? 'the last 12 months' : selectedYear}. Use arrow keys to explore days and press Enter to pin a day.`}
-                        >
-                          {activeWeeks.map((week, weekIndex) => (
-                            <div
-                              className="github-week"
-                              key={weekIndex}
-                              style={{ '--week-index': Math.min(weekIndex, 26) }}
-                            >
-                              {week.map((day, dayIndex) =>
-                                day ? (
-                                  <button
-                                    key={day.date}
-                                    type="button"
-                                    data-date={day.date}
-                                    className={`github-day github-day--button level-${day.level ?? 0} ${pinnedDate === day.date ? 'is-pinned' : ''} ${displayDay?.date === day.date ? 'is-current' : ''}`}
-                                    aria-label={`${formatDayDate(day.date)}: ${formatContributionCount(day.count)}`}
-                                    aria-pressed={pinnedDate === day.date}
-                                    tabIndex={day.date === focusTabDate ? 0 : -1}
-                                    onFocus={() => setFocusedDate(day.date)}
-                                    onBlur={() => setFocusedDate((prev) => (prev === day.date ? null : prev))}
-                                    onPointerEnter={(event) => {
-                                      if (event.pointerType === 'mouse') setHoverDate(day.date);
-                                    }}
-                                    onPointerLeave={(event) => {
-                                      if (event.pointerType === 'mouse') {
-                                        setHoverDate((prev) => (prev === day.date ? null : prev));
-                                      }
-                                    }}
-                                    onClick={() => setPinnedDate((prev) => (prev === day.date ? null : day.date))}
-                                    onKeyDown={(event) => handleDayKeyDown(event, day.date)}
-                                  />
-                                ) : (
-                                  <span
-                                    key={`empty-${dayIndex}`}
-                                    className="github-day level-0 github-day-empty"
-                                    aria-hidden="true"
-                                  />
-                                )
-                              )}
+                    {isMobileHeatmap ? (
+                      <div className="github-heatmap-halves">
+                        {activeHalves.map((half) => (
+                          <div
+                            className="github-heatmap-half"
+                            key={half.label}
+                            style={{ '--half-weeks': half.weeks.length }}
+                          >
+                            <div className="github-half-head">
+                              <span className="github-half-label">{half.label}</span>
                             </div>
-                          ))}
+                            <div className="github-heatmap-scroll">
+                              <div className="github-heatmap-inner">
+                                <div className="github-months github-months--half" aria-hidden="true">
+                                  {half.monthLabels.map(({ weekIndex, label }) => (
+                                    <span
+                                      key={`${label}-${weekIndex}`}
+                                      className="github-month"
+                                      style={{ gridColumnStart: weekIndex + 1 }}
+                                    >
+                                      {label}
+                                    </span>
+                                  ))}
+                                </div>
+                                <div
+                                  className="github-heatmap github-heatmap--half"
+                                  role="group"
+                                  aria-label={`Daily contributions for ${half.label}. Use arrow keys to explore days and press Enter to pin a day.`}
+                                >
+                                  {renderWeeks(half.weeks)}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="github-heatmap-scroll">
+                        <div className="github-heatmap-inner">
+                          <div className="github-months" aria-hidden="true">
+                            {activeMonthLabels.map(({ weekIndex, label }) => (
+                              <span
+                                key={`${label}-${weekIndex}`}
+                                className="github-month"
+                                style={{ gridColumnStart: weekIndex + 1 }}
+                              >
+                                {label}
+                              </span>
+                            ))}
+                          </div>
+                          <div
+                            className="github-heatmap"
+                            role="group"
+                            aria-label={`Daily contributions for ${selectedYear === 'last' ? 'the last 12 months' : selectedYear}. Use arrow keys to explore days and press Enter to pin a day.`}
+                          >
+                            {renderWeeks(activeWeeks)}
+                          </div>
                         </div>
                       </div>
-                    </div>
+                    )}
 
                     {tooltipDay && (
                       <div
