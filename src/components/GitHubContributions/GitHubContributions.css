@@ -390,6 +390,65 @@
   color: var(--text-color);
 }
 
+.github-period-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.github-period-field::after {
+  content: "";
+  position: absolute;
+  right: 0.15rem;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--primary-text);
+  border-bottom: 2px solid var(--primary-text);
+  transform: translateY(-68%) rotate(45deg);
+  pointer-events: none;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.github-period-field:hover::after,
+.github-period-field:focus-within::after {
+  border-color: var(--primary-color);
+}
+
+.github-period-select {
+  appearance: none;
+  -webkit-appearance: none;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 1.35rem 0 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.github-period-select:hover {
+  color: var(--primary-text);
+}
+
+.github-period-select:focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 3px;
+}
+
+.github-period-select option {
+  background: var(--card-bg);
+  color: var(--text-color);
+  font-weight: 600;
+}
+
 .github-panel-hint {
   margin: 0;
   font-size: 0.72rem;
@@ -880,6 +939,10 @@
     font-size: 0.95rem;
   }
 
+  .github-period-select {
+    font-size: 0.98rem;
+  }
+
   .github-panel-hint {
     max-width: 13ch;
     font-size: 0.64rem;
@@ -902,20 +965,17 @@
 
   .github-heatmap {
     display: grid;
-    grid-template-columns: repeat(20, minmax(0, 1fr));
-    gap: 3px;
+    grid-template-columns: repeat(27, minmax(0, 1fr));
+    column-gap: 2px;
+    row-gap: 8px;
     width: 100%;
   }
 
   .github-week {
     display: grid;
     grid-template-rows: repeat(7, auto);
-    gap: 3px;
+    gap: 2px;
     min-width: 0;
-  }
-
-  .github-week:nth-child(-n + 33) {
-    display: none;
   }
 
   .github-day {

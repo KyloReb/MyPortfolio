@@ -259,6 +259,10 @@ export function useGitHubContributions() {
   }, [requestKey]);
 
   const contributions = state.data?.last?.contributions;
+  const allContributions = useMemo(
+    () => state.data?.all?.contributions || [],
+    [state.data]
+  );
   const weeks = useMemo(() => buildWeeks(contributions || []), [contributions]);
   const monthLabels = useMemo(() => getMonthLabels(weeks), [weeks]);
   const streaks = useMemo(() => computeStreaks(contributions || []), [contributions]);
@@ -278,6 +282,43 @@ export function useGitHubContributions() {
     [contributions, weeklyCounts]
   );
 
+  const availableYears = useMemo(
+    () => getYearKeys(state.data?.all?.total)
+      .map(Number)
+      .sort((a, b) => b - a),
+    [state.data]
+  );
+
+  const yearActivity = useMemo(() => {
+    const grouped = new Map();
+    allContributions.forEach((day) => {
+      const year = day?.date?.slice(0, 4);
+      if (!/^\d{4}$/.test(year)) return;
+      if (!grouped.has(year)) grouped.set(year, []);
+      grouped.get(year).push(day);
+    });
+
+    const result = {};
+    grouped.forEach((days, year) => {
+      const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
+      const yearWeeks = buildWeeks(sorted);
+      const yearWeeklyCounts = yearWeeks.map((week) =>
+        week.reduce((sum, day) => sum + (day?.count || 0), 0)
+      );
+      const yearStreaks = computeStreaks(sorted);
+      result[year] = {
+        total: sumContributions(sorted),
+        weeks: yearWeeks,
+        monthLabels: getMonthLabels(yearWeeks),
+        weeklyCounts: yearWeeklyCounts,
+        activeDays: yearStreaks.activeDays,
+        longestStreak: yearStreaks.longest,
+        highlights: getContributionHighlights(sorted, yearWeeklyCounts),
+      };
+    });
+    return result;
+  }, [allContributions]);
+
   return {
     status: state.status,
     error: state.error,
@@ -291,6 +332,8 @@ export function useGitHubContributions() {
     weeklyCounts,
     peakWeek,
     monthLabels,
+    availableYears,
+    yearActivity,
     retry,
     profileUrl: GITHUB_PROFILE_URL,
   };

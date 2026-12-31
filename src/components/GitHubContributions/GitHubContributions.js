@@ -134,26 +134,48 @@ const GitHubContributions = ({ github }) => {
     monthLabels,
     retry,
     profileUrl,
+    availableYears = [],
+    yearActivity = {},
   } = github;
 
   const [hoverDate, setHoverDate] = useState(null);
   const [focusedDate, setFocusedDate] = useState(null);
   const [pinnedDate, setPinnedDate] = useState(null);
   const [tooltipPos, setTooltipPos] = useState({ left: 0, top: 0, date: null });
+  const [selectedPeriod, setSelectedPeriod] = useState('last');
 
   const heatmapCardRef = useRef(null);
   const heatmapStageRef = useRef(null);
 
-  const days = useMemo(() => weeks.flat().filter(Boolean), [weeks]);
+  const selectedYear = selectedPeriod !== 'last' && yearActivity?.[selectedPeriod]
+    ? selectedPeriod
+    : 'last';
+  const yearData = selectedYear !== 'last' ? yearActivity[selectedYear] : null;
+  const activeWeeks = yearData?.weeks || weeks;
+  const activeMonthLabels = yearData?.monthLabels || monthLabels;
+  const activeHighlights = yearData?.highlights || highlights;
+  const periodTotal = yearData?.total ?? total;
+  const periodActiveDays = yearData?.activeDays ?? activeDays;
+  const periodLongestStreak = yearData?.longestStreak ?? longestStreak;
+  const periodLabel = selectedYear === 'last' ? 'Last 12 months' : selectedYear;
+
+  useEffect(() => {
+    setHoverDate(null);
+    setFocusedDate(null);
+    setPinnedDate(null);
+  }, [selectedYear]);
+
+  const days = useMemo(() => activeWeeks.flat().filter(Boolean), [activeWeeks]);
   const daysByDate = useMemo(() => new Map(days.map((day) => [day.date, day])), [days]);
   const latestDay = days[days.length - 1] || null;
+  const latestActiveDay = [...days].reverse().find((day) => (Number(day.count) || 0) > 0) || latestDay;
 
   const tooltipDate = hoverDate || focusedDate || pinnedDate;
   const tooltipDay = tooltipDate ? daysByDate.get(tooltipDate) : null;
 
-  const displayDate = hoverDate || focusedDate || pinnedDate || latestDay?.date;
-  const displayDay = displayDate ? daysByDate.get(displayDate) : latestDay;
-  const focusTabDate = focusedDate || pinnedDate || latestDay?.date;
+  const displayDate = hoverDate || focusedDate || pinnedDate || latestActiveDay?.date;
+  const displayDay = displayDate ? daysByDate.get(displayDate) : latestActiveDay;
+  const focusTabDate = focusedDate || pinnedDate || latestActiveDay?.date;
   const isPinned = displayDay && pinnedDate === displayDay.date;
 
   // Keep hover/focus date valid if data reloads or the year changes.
@@ -346,9 +368,9 @@ const GitHubContributions = ({ github }) => {
                   <span className="github-stat-icon" aria-hidden="true"><PulseIcon /></span>
                 </div>
                 <span className="github-stat-value">
-                  <AnimatedNumber value={total} />
+                  <AnimatedNumber value={periodTotal} />
                 </span>
-                <span className="github-stat-label">Last 12 months</span>
+                <span className="github-stat-label">{periodLabel}</span>
                 <span className="github-stat-meta">Contributions</span>
               </article>
 
@@ -357,10 +379,10 @@ const GitHubContributions = ({ github }) => {
                   <span className="github-stat-icon" aria-hidden="true"><CalendarIcon /></span>
                 </div>
                 <span className="github-stat-value">
-                  <AnimatedNumber value={activeDays} />
+                  <AnimatedNumber value={periodActiveDays} />
                 </span>
                 <span className="github-stat-label">Active days</span>
-                <span className="github-stat-meta">Last 12 months</span>
+                <span className="github-stat-meta">{periodLabel}</span>
               </article>
 
               <article className="github-stat">
@@ -368,10 +390,12 @@ const GitHubContributions = ({ github }) => {
                   <span className="github-stat-icon" aria-hidden="true"><FlameIcon /></span>
                 </div>
                 <span className="github-stat-value">
-                  <AnimatedNumber value={longestStreak} />
+                  <AnimatedNumber value={periodLongestStreak} />
                 </span>
                 <span className="github-stat-label">Longest streak</span>
-                <span className="github-stat-meta">Days · last 12 months</span>
+                <span className="github-stat-meta">
+                  Days · {selectedYear === 'last' ? 'last 12 months' : selectedYear}
+                </span>
               </article>
             </div>
 
@@ -379,20 +403,35 @@ const GitHubContributions = ({ github }) => {
               <div className="github-panel-head">
                 <div>
                   <p className="github-panel-kicker">Daily activity</p>
-                  <h3 className="github-panel-title">Last 12 months</h3>
+                  <div className="github-period-field">
+                    <label className="sr-only" htmlFor="github-period-select">Contribution period</label>
+                    <select
+                      id="github-period-select"
+                      className="github-period-select"
+                      value={selectedYear}
+                      onChange={(event) => setSelectedPeriod(event.target.value)}
+                    >
+                      <option value="last">Last 12 months</option>
+                      {availableYears.map((year) => (
+                        <option key={year} value={String(year)}>{year}</option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
                 <p className="github-panel-hint">Hover, tap, or use arrow keys</p>
               </div>
 
               {days.length === 0 ? (
-                <p className="github-empty-note">No contributions recorded in the last 12 months yet.</p>
+                <p className="github-empty-note">
+                  No contributions recorded {selectedYear === 'last' ? 'in the last 12 months' : `in ${selectedYear}`} yet.
+                </p>
               ) : (
                 <>
                   <div className="github-heatmap-stage" ref={heatmapStageRef}>
                     <div className="github-heatmap-scroll">
                       <div className="github-heatmap-inner">
                         <div className="github-months" aria-hidden="true">
-                          {monthLabels.map(({ weekIndex, label }) => (
+                          {activeMonthLabels.map(({ weekIndex, label }) => (
                             <span
                               key={`${label}-${weekIndex}`}
                               className="github-month"
@@ -405,9 +444,9 @@ const GitHubContributions = ({ github }) => {
                         <div
                           className="github-heatmap"
                           role="group"
-                          aria-label="Daily contributions for the last 12 months. Use arrow keys to explore days and press Enter to pin a day."
+                          aria-label={`Daily contributions for ${selectedYear === 'last' ? 'the last 12 months' : selectedYear}. Use arrow keys to explore days and press Enter to pin a day.`}
                         >
-                          {weeks.map((week, weekIndex) => (
+                          {activeWeeks.map((week, weekIndex) => (
                             <div
                               className="github-week"
                               key={weekIndex}
@@ -487,11 +526,13 @@ const GitHubContributions = ({ github }) => {
             </div>
 
             <div className="github-highlights" aria-label="Contribution highlights">
-              <span className="github-highlights-label" aria-hidden="true">Highlights</span>
+              <span className="github-highlights-label" aria-hidden="true">
+                {selectedYear === 'last' ? 'Highlights' : `Highlights · ${selectedYear}`}
+              </span>
               {[
-                { key: 'month', icon: <SunIcon />, ...highlights.mostActiveMonth },
-                { key: 'weekday', icon: <CalendarIcon />, ...highlights.mostActiveWeekday },
-                { key: 'weeks', icon: <TrophyIcon />, ...highlights.activeWeeks },
+                { key: 'month', icon: <SunIcon />, ...activeHighlights.mostActiveMonth },
+                { key: 'weekday', icon: <CalendarIcon />, ...activeHighlights.mostActiveWeekday },
+                { key: 'weeks', icon: <TrophyIcon />, ...activeHighlights.activeWeeks },
               ].map((highlight) => (
                 <article key={highlight.key} className="github-highlight">
                   <span className="github-highlight-icon" aria-hidden="true">{highlight.icon}</span>
