@@ -7,13 +7,6 @@ import { EmailIcon, PhoneIcon, GithubIcon, LinkedInIcon, FacebookIcon } from './
 import ContactForm from './ContactForm';
 import './Contact.css';
 
-const ArrowUpRightIcon = () => (
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M7 17 17 7" />
-    <path d="M7 7h10v10" />
-  </svg>
-);
-
 const renderContactValue = (text, type) => {
   if (type !== 'Email' || !text.includes('@')) return text;
   const [localPart, domain] = text.split('@');
@@ -62,7 +55,6 @@ const SocialLink = ({ href, icon, text }) => (
   >
     <span className="contact-icon" aria-hidden="true">{icon}</span>
     <span className="contact-text">{text}</span>
-    <span className="contact-arrow" aria-hidden="true"><ArrowUpRightIcon /></span>
   </a>
 );
 
@@ -118,30 +110,6 @@ const Contact = () => {
               or potential collaborations. Feel free to reach out if you&apos;d like to
               work together or just say hello!
             </p>
-
-            <div className="contact-items-wrapper">
-              <div className="contact-items-grid">
-                <ContactRow
-                  icon={<EmailIcon />}
-                  text={EMAIL}
-                  href={`mailto:${EMAIL}`}
-                  onActivate={handleContactActivate}
-                  copied={copiedType === 'Email'}
-                  type="Email"
-                />
-                <ContactRow
-                  icon={<PhoneIcon />}
-                  text={PHONE_DISPLAY}
-                  href={PHONE_HREF}
-                  onActivate={handleContactActivate}
-                  copied={copiedType === 'Phone'}
-                  type="Phone"
-                />
-                <SocialLink href={socialLinks.github} icon={<GithubIcon />} text="GitHub" />
-                <SocialLink href={socialLinks.linkedin} icon={<LinkedInIcon />} text="LinkedIn" />
-                <SocialLink href={socialLinks.facebook} icon={<FacebookIcon />} text="Facebook" />
-              </div>
-            </div>
           </div>
 
           <div className="contact-form-wrapper">
@@ -159,6 +127,37 @@ const Contact = () => {
               onSubmit={handleSubmit}
               onReset={resetForm}
             />
+          </div>
+
+          <div className="contact-block contact-direct">
+            <h4 className="contact-block-label">Direct lines</h4>
+            <div className="contact-direct-grid">
+              <ContactRow
+                icon={<EmailIcon />}
+                text={EMAIL}
+                href={`mailto:${EMAIL}`}
+                onActivate={handleContactActivate}
+                copied={copiedType === 'Email'}
+                type="Email"
+              />
+              <ContactRow
+                icon={<PhoneIcon />}
+                text={PHONE_DISPLAY}
+                href={PHONE_HREF}
+                onActivate={handleContactActivate}
+                copied={copiedType === 'Phone'}
+                type="Phone"
+              />
+            </div>
+          </div>
+
+          <div className="contact-block contact-social">
+            <h4 className="contact-block-label">Socials</h4>
+            <div className="contact-social-grid">
+              <SocialLink href={socialLinks.github} icon={<GithubIcon />} text="GitHub" />
+              <SocialLink href={socialLinks.linkedin} icon={<LinkedInIcon />} text="LinkedIn" />
+              <SocialLink href={socialLinks.facebook} icon={<FacebookIcon />} text="Facebook" />
+            </div>
           </div>
         </div>
       </div>
