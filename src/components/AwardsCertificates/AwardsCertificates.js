@@ -1,6 +1,7 @@
 // AwardsCertificates.js
 import React, { useState, useCallback, useMemo, useRef, useEffect, lazy, Suspense } from 'react';
 import { awardsCertificates } from '../../data/awardsCertificates';
+import { getBalancedSpans } from '../../utils/balancedGrid';
 import SmartImage from '../shared/SmartImage';
 import DelayedSkeleton from '../shared/DelayedSkeleton';
 import { ModalSkeleton } from '../shared/SectionSkeletons';
@@ -225,6 +226,11 @@ const AwardsCertificates = () => {
     return sorted;
   }, [filter, sortBy, featuredAward]);
 
+  const itemSpans = useMemo(
+    () => getBalancedSpans(displayedItems.length),
+    [displayedItems.length]
+  );
+
   const visibleCount = displayedItems.length + (showSpotlight ? 1 : 0);
 
   const handleCloseModal = useCallback(() => setSelectedItem(null), []);
@@ -309,7 +315,10 @@ const AwardsCertificates = () => {
               <article
                 key={item.id}
                 className={`item-card ${isAward ? 'item-card--award' : 'item-card--certificate'}`}
-                style={{ animationDelay: `${index * 0.035}s` }}
+                style={{
+                  animationDelay: `${index * 0.035}s`,
+                  '--grid-span': itemSpans[index],
+                }}
               >
                 <div className="item-media-container">
                   <button

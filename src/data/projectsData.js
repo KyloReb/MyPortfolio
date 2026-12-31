@@ -119,6 +119,7 @@ export const projects = [
         mp4: 'ictowers/ictowers-preview-720.mp4',
         duration: '0:08',
       },
+      backgroundGif: 'ictowers-title-bg.gif',
       description: 'Gameplay trailer with music and game sound effects.',
     },
     categories: ['mobile', 'game'],

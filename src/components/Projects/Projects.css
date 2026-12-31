@@ -1357,9 +1357,23 @@
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 1rem;
   align-items: stretch;
+}
+
+@media (min-width: 1101px) {
+  .projects-grid > .project-card {
+    grid-column: span var(--grid-span, 3);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1100px) {
+  .projects-grid > .project-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    width: calc(50% - 0.5rem);
+    justify-self: center;
+  }
 }
 
 .project-card {
@@ -1376,7 +1390,8 @@
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
-.project-card:hover {
+.project-card:hover,
+.project-card:focus-within {
   transform: translateY(-4px);
   border-color: color-mix(in srgb, var(--primary-color) 35%, var(--border-color));
   box-shadow: 0 16px 36px color-mix(in srgb, var(--shadow-color) 90%, transparent);
@@ -1577,6 +1592,12 @@
   }
 }
 
+@media (max-width: 767px) {
+  .projects-grid > .project-card:last-child:nth-child(odd) {
+    width: auto;
+  }
+}
+
 @media (max-width: 640px) {
   .more-projects-header {
     flex-direction: column;
@@ -1679,13 +1700,15 @@
     transition: none !important;
     animation: none !important;
   }
-  .project-card:hover {
+  .project-card:hover,
+  .project-card:focus-within {
     transform: none;
   }
   .project-card:hover .project-image img {
     transform: none;
   }
-  .project-card:hover .project-card-arrow {
+  .project-card:hover .project-card-arrow,
+  .project-card:focus-within .project-card-arrow {
     transform: none;
   }
 }

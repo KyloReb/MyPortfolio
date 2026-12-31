@@ -3,6 +3,7 @@ import { projects, projectFilters } from '../../data/projectsData';
 import { GitHubIcon } from './Icons';
 import { resolveImg } from './projectsConstants';
 import { useScrollToSection } from '../../hooks/useScrollToSection';
+import { getBalancedSpans } from '../../utils/balancedGrid';
 import GameSpotlight from './GameSpotlight';
 import SmartImage from '../shared/SmartImage';
 import DelayedSkeleton from '../shared/DelayedSkeleton';
@@ -35,6 +36,85 @@ const ProjectImage = ({ src, alt, title }) => {
       loading="lazy"
       fallback={fallback}
     />
+  );
+};
+
+const SpotlightBackdrop = ({ gifSrc, posterSrc }) => {
+  const backdropRef = useRef(null);
+  const [canAnimate, setCanAnimate] = useState(false);
+  const [showGif, setShowGif] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    const reduceQuery = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+    const desktopQuery = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(min-width: 768px)')
+      : null;
+
+    const syncPreference = () => {
+      const connection = navigator.connection;
+      const constrained =
+        connection?.saveData === true ||
+        ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
+      const reduceMotion = Boolean(reduceQuery?.matches);
+      const isDesktop = desktopQuery ? desktopQuery.matches : true;
+      setCanAnimate(Boolean(gifSrc) && isDesktop && !reduceMotion && !constrained);
+    };
+
+    syncPreference();
+    reduceQuery?.addEventListener?.('change', syncPreference);
+    desktopQuery?.addEventListener?.('change', syncPreference);
+
+    return () => {
+      reduceQuery?.removeEventListener?.('change', syncPreference);
+      desktopQuery?.removeEventListener?.('change', syncPreference);
+    };
+  }, [gifSrc]);
+
+  useEffect(() => {
+    if (!canAnimate) {
+      setShowGif(false);
+      return undefined;
+    }
+
+    const node = backdropRef.current;
+    if (!node) return undefined;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setShowGif(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowGif(entry.isIntersecting),
+      { rootMargin: '200px 0px', threshold: 0.01 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [canAnimate]);
+
+  return (
+    <div ref={backdropRef} className="game-spotlight-backdrop" aria-hidden="true">
+      <img
+        className="game-spotlight-bg-poster"
+        src={posterSrc}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+      {showGif && gifSrc && (
+        <img
+          className="game-spotlight-bg-gif"
+          src={gifSrc}
+          alt=""
+          decoding="async"
+        />
+      )}
+      <span className="game-spotlight-bg-shade" />
+    </div>
   );
 };
 
@@ -331,6 +411,11 @@ const Projects = () => {
     return moreProjects.filter((p) => p.categories.some((c) => selected.categories.includes(c)));
   }, [activeFilter, moreProjects]);
 
+  const moreSpans = useMemo(
+    () => getBalancedSpans(filteredMoreProjects.length),
+    [filteredMoreProjects.length]
+  );
+
   useEffect(() => {
     const track = moreTrackRef.current;
     if (!track) return undefined;
@@ -497,12 +582,15 @@ const Projects = () => {
           aria-label={isCompactView && filteredMoreProjects.length > 1 ? 'More projects' : undefined}
           tabIndex={isCompactView && filteredMoreProjects.length > 1 ? 0 : undefined}
         >
-          {filteredMoreProjects.map((project) => {
-            const indexInList = filteredMoreProjects.indexOf(project);
+          {filteredMoreProjects.map((project, indexInList) => {
             const extraTags = Math.max(0, project.tags.length - 3);
             const categoryLabel = getCategoryLabel(project);
             return (
-              <article key={project.id} className="project-card">
+              <article
+                key={project.id}
+                className="project-card"
+                style={{ '--grid-span': moreSpans[indexInList] }}
+              >
                 <div className="project-image-wrapper">
                   <div className="project-image">
                     <ProjectImage
@@ -622,6 +710,10 @@ const Projects = () => {
 
       {trailerProject && (
         <div id="game-spotlight" className="game-spotlight-band">
+          <SpotlightBackdrop
+            gifSrc={trailerProject.trailer.backgroundGif ? resolveImg(trailerProject.trailer.backgroundGif) : ''}
+            posterSrc={resolveImg(trailerProject.trailer.poster)}
+          />
           <div className="game-spotlight-inner">
             <GameSpotlight
               project={trailerProject}
