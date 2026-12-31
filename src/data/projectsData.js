@@ -114,6 +114,11 @@ export const projects = [
           mp4: 'ictowers/ictowers-trailer-720.mp4',
         },
       },
+      preview: {
+        webm: 'ictowers/ictowers-preview-720.webm',
+        mp4: 'ictowers/ictowers-preview-720.mp4',
+        duration: '0:08',
+      },
       description: 'Gameplay trailer with music and game sound effects.',
     },
     categories: ['mobile', 'game'],

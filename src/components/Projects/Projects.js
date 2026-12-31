@@ -2,7 +2,7 @@ import React, { useState, useMemo, useCallback, useEffect, useRef, lazy, Suspens
 import { projects, projectFilters } from '../../data/projectsData';
 import { GitHubIcon } from './Icons';
 import { resolveImg } from './projectsConstants';
-import TrailerSpotlight from './TrailerSpotlight';
+import GameSpotlight from './GameSpotlight';
 import SmartImage from '../shared/SmartImage';
 import DelayedSkeleton from '../shared/DelayedSkeleton';
 import { ModalSkeleton } from '../shared/SectionSkeletons';
@@ -440,15 +440,6 @@ const Projects = () => {
           )}
         </div>
 
-        {trailerProject && (
-          <TrailerSpotlight
-            project={trailerProject}
-            posterSrc={resolveImg(trailerProject.trailer.poster)}
-            onPlay={() => openModal(moreProjects, trailerProjectIndex, { autoPlayTrailer: true })}
-            onDetails={() => openModal(moreProjects, trailerProjectIndex)}
-          />
-        )}
-
         <div className="more-projects-header">
           <div className="more-projects-heading">
             <h3 className="more-projects-title">More projects</h3>
@@ -603,6 +594,20 @@ const Projects = () => {
           </div>
         )}
       </div>
+
+      {trailerProject && (
+        <div className="game-spotlight-band">
+          <div className="game-spotlight-inner">
+            <GameSpotlight
+              project={trailerProject}
+              posterSrc={resolveImg(trailerProject.trailer.poster)}
+              onPlay={() => openModal(moreProjects, trailerProjectIndex, { autoPlayTrailer: true })}
+              onDetails={() => openModal(moreProjects, trailerProjectIndex)}
+              isModalOpen={Boolean(modalState)}
+            />
+          </div>
+        </div>
+      )}
 
       {modalState && (
         <Suspense fallback={<DelayedSkeleton><ModalSkeleton /></DelayedSkeleton>}>
