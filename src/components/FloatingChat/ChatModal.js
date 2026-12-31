@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import emailjs from 'emailjs-com';
 import { EMAILJS_CONFIG, validateField, validateForm } from '../Contact/constants';
-import { EMAIL } from '../../data/siteConfig';
+import { EMAIL, PHONE_DISPLAY, PHONE_HREF } from '../../data/siteConfig';
 import { useDialog } from '../../hooks/useDialog';
 import './ChatModal.css';
 
@@ -25,13 +25,6 @@ const MailIcon = () => (
   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect x="3" y="5" width="18" height="14" rx="2" />
     <path d="m3 7 9 6 9-6" />
-  </svg>
-);
-
-const CopyIcon = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="9" y="9" width="11" height="11" rx="2" />
-    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
   </svg>
 );
 
@@ -108,7 +101,10 @@ const ChatModal = ({ isOpen, onClose }) => {
   const handleBlur = useCallback((e) => {
     const { name, value } = e.target;
     setTouched((prev) => ({ ...prev, [name]: true }));
-    setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
+    setErrors((prev) => {
+      if (!value.trim() && !prev[name]) return prev;
+      return { ...prev, [name]: validateField(name, value) };
+    });
   }, []);
 
   const handleCopyEmail = useCallback(async () => {
@@ -436,21 +432,30 @@ const ChatModal = ({ isOpen, onClose }) => {
                     )}
                   </button>
 
-                  <div className="chat-email-fallback">
-                    <span className="chat-email-prompt">Prefer email?</span>
-                    <div className="chat-email-actions">
-                      <a href={`mailto:${EMAIL}`} className="chat-email-link">
+                  <div className="chat-contact-fallback">
+                    <div className="chat-contact-row">
+                      <span className={`chat-contact-prompt ${copied ? 'is-copied' : ''}`.trim()}>
+                        {copied ? 'Copied!' : 'Prefer email?'}
+                      </span>
+                      <a
+                        href={`mailto:${EMAIL}`}
+                        className="chat-email-link"
+                        onClick={handleCopyEmail}
+                        title="Opens your mail app and copies this address"
+                        aria-label={`Email ${EMAIL}. Opens your mail app and copies the address.`}
+                      >
                         {EMAIL}
                       </a>
-                      <button
-                        type="button"
-                        className="chat-copy-btn"
-                        onClick={handleCopyEmail}
-                        aria-label="Copy email address"
+                    </div>
+                    <div className="chat-contact-row">
+                      <span className="chat-contact-prompt">Call or text</span>
+                      <a
+                        href={PHONE_HREF}
+                        className="chat-phone-link"
+                        aria-label={`Call or text ${PHONE_DISPLAY}`}
                       >
-                        <CopyIcon />
-                        {copied ? 'Copied!' : 'Copy'}
-                      </button>
+                        {PHONE_DISPLAY}
+                      </a>
                     </div>
                     <span className="sr-only" role="status" aria-live="polite">
                       {copied ? 'Email address copied to clipboard' : ''}
