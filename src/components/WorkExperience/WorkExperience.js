@@ -102,9 +102,9 @@ const ExperienceCard = ({
                 />
               )}
               <span className="card-title-text">
+                {isCurrent && <span className="card-role-eyebrow">Current role</span>}
                 <span className="card-role-line">
                   <span className="card-role">{experience.role}</span>
-                  {isCurrent && <span className="card-current-badge">Current</span>}
                 </span>
                 <span className="card-company">{experience.company}</span>
                 <span className={`card-date-inline ${isCurrent ? 'card-date-inline--current' : ''}`}>
