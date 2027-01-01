@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useScrollToSection } from '../../hooks/useScrollToSection';
-import { EMAIL } from '../../data/siteConfig';
+import { EMAIL, RESUME_URL } from '../../data/siteConfig';
 import { socialLinks } from '../../data/socialLinks';
 import './Navbar.css';
 
@@ -62,6 +62,13 @@ const LinkedInIcon = () => (
     <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6Z" />
     <rect x="2" y="9" width="4" height="12" />
     <circle cx="4" cy="4" r="2" />
+  </svg>
+);
+
+const ResumeIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" />
+    <path d="M14 3v5h5M9 13h6M9 17h4" />
   </svg>
 );
 
@@ -312,6 +319,25 @@ const Navbar = ({ darkMode }) => {
                 </div>
 
                 <div className="mobile-menu-footer">
+                  <a
+                    className="mobile-resume-link"
+                    href={RESUME_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="View David Rebancos II resume (opens in new tab)"
+                    onClick={closeMenu}
+                  >
+                    <span className="mobile-resume-icon" aria-hidden="true">
+                      <ResumeIcon />
+                    </span>
+                    <span className="mobile-resume-copy">
+                      <span className="mobile-resume-title">View Resume</span>
+                      <span className="mobile-resume-sub">PDF · opens in a new tab</span>
+                    </span>
+                    <span className="mobile-nav-chevron" aria-hidden="true">
+                      <ChevronRight />
+                    </span>
+                  </a>
                   <div className="mobile-quick-links">
                     <a
                       href={socialLinks.github}
@@ -362,6 +388,16 @@ const Navbar = ({ darkMode }) => {
               </button>
             );
           })}
+          <a
+            className="nav-pill nav-resume-pill"
+            href={RESUME_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View David Rebancos II resume (opens in new tab)"
+          >
+            <ResumeIcon />
+            <span className="nav-pill-label">Resume</span>
+          </a>
         </div>
       )}
     </nav>

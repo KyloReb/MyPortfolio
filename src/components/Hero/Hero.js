@@ -52,6 +52,20 @@ const portraitVariants = {
   },
 };
 
+const PinIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+    <circle cx="12" cy="10" r="2.6" />
+  </svg>
+);
+
+const MonitorIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="4" width="18" height="12" rx="2" />
+    <path d="M8 20h8M12 16v4" />
+  </svg>
+);
+
 const ContributionStrip = ({ github, onViewActivity }) => {
   const { status, total, allTimeTotal, activeDays, weeklyCounts, peakWeek } = github;
   const sparkWeeks = weeklyCounts.slice(-28);
@@ -295,11 +309,13 @@ const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
           <div className="hero-copy">
             <motion.div className="hero-topline" variants={itemVariants}>
               <p className="hero-eyebrow">
-                Full-Stack Developer <span aria-hidden="true">·</span> Fintech &amp; 24/7 NOC
+                Full-Stack .NET + React Developer
               </p>
               <span className="hero-status-pill">
                 <span className="hero-status-dot" aria-hidden="true" />
-                Currently at Nationlink <span aria-hidden="true">·</span> Open to connecting
+                <span className="hero-status-text">
+                  Currently at Nationlink <span aria-hidden="true">·</span> Open to full-time roles
+                </span>
               </span>
             </motion.div>
 
@@ -318,6 +334,22 @@ const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
               I build <strong>production fintech systems</strong> with .NET and React —
               workflow automation, reporting, and 24/7 ATM/POS/EMV operations at Nationlink.
             </motion.p>
+
+            <motion.div
+              className="hero-quick-facts"
+              variants={itemVariants}
+              aria-label="Location and work preference"
+            >
+              <span className="hero-quick-fact">
+                <PinIcon />
+                Philippines
+              </span>
+              <span className="hero-quick-fact-sep" aria-hidden="true">·</span>
+              <span className="hero-quick-fact">
+                <MonitorIcon />
+                Remote-friendly
+              </span>
+            </motion.div>
 
             <motion.div className="hero-actions" variants={itemVariants}>
               <button

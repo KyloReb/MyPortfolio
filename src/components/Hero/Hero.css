@@ -1485,6 +1485,11 @@
   opacity: 0.55;
 }
 
+.hero-status-text {
+  min-width: 0;
+  text-wrap: balance;
+}
+
 .hero-status-dot {
   flex-shrink: 0;
   width: 7px;
@@ -2440,5 +2445,78 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-three-layer {
     display: none;
+  }
+}
+
+/* ==========================================================================
+   Recruiter quick facts
+   ========================================================================== */
+
+.hero-quick-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+  margin: -0.35rem 0 1rem;
+  color: var(--text-color);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+
+.hero-quick-fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  white-space: nowrap;
+}
+
+.hero-quick-fact svg {
+  flex-shrink: 0;
+  color: var(--primary-text);
+  opacity: 0.92;
+}
+
+.hero-quick-fact-sep {
+  opacity: 0.35;
+}
+
+@media (max-width: 900px) {
+  .hero-grid {
+    grid-template-areas:
+      "topline portrait"
+      "greeting portrait"
+      "intro intro"
+      "facts facts"
+      "actions actions"
+      "metrics metrics"
+      "skills skills"
+      "contrib contrib";
+  }
+
+  .hero-quick-facts {
+    grid-area: facts;
+    margin: 0.05rem 0 0;
+    font-size: 0.78rem;
+    opacity: 0.82;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-quick-facts {
+    gap: 0.25rem 0.45rem;
+    font-size: 0.74rem;
+  }
+
+  .hero-quick-fact svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+@media (max-width: 350px) {
+  .hero-quick-facts {
+    font-size: 0.7rem;
   }
 }
