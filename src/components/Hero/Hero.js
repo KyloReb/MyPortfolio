@@ -8,6 +8,7 @@ import CoreTechnologiesMarquee from './CoreTechnologiesMarquee';
 import './Hero.css';
 
 const ResumeModal = lazy(() => import('../shared/ResumeModal'));
+const HeroScene = lazy(() => import('./HeroScene'));
 
 /** Curated subset of skills shown as highlight chips */
 const SKILL_HIGHLIGHTS = [
@@ -185,9 +186,76 @@ const MetricValue = ({ end, prefix = '', suffix = '', reduceMotion }) => {
 const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
   const scrollToSection = useScrollToSection();
   const [showResume, setShowResume] = useState(false);
+  const [showHeroScene, setShowHeroScene] = useState(false);
   const heroRef = useRef(null);
   const reduceMotion = useReducedMotion();
   const animationProps = reduceMotion ? {} : { initial: 'hidden', animate: 'visible' };
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+
+    const desktopQuery = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
+    const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let idleId = null;
+    let timeoutId = null;
+    let scheduled = false;
+    let cancelled = false;
+
+    const isConstrained = () => {
+      const connection = navigator.connection;
+      return connection?.saveData === true ||
+        ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
+    };
+    const canRender = () => desktopQuery.matches && !reduceQuery.matches && !isConstrained();
+    const clearSchedule = () => {
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      idleId = null;
+      timeoutId = null;
+      scheduled = false;
+    };
+    const enableScene = () => {
+      if (!cancelled) setShowHeroScene(true);
+    };
+    const scheduleScene = () => {
+      if (cancelled || scheduled || !canRender()) return;
+      scheduled = true;
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(() => {
+          idleId = null;
+          scheduled = false;
+          enableScene();
+        }, { timeout: 1800 });
+      } else {
+        timeoutId = window.setTimeout(() => {
+          timeoutId = null;
+          scheduled = false;
+          enableScene();
+        }, 900);
+      }
+    };
+    const syncScene = () => {
+      if (canRender()) {
+        scheduleScene();
+      } else {
+        clearSchedule();
+        setShowHeroScene(false);
+      }
+    };
+
+    syncScene();
+    desktopQuery.addEventListener?.('change', syncScene);
+    reduceQuery.addEventListener?.('change', syncScene);
+
+    return () => {
+      cancelled = true;
+      clearSchedule();
+      desktopQuery.removeEventListener?.('change', syncScene);
+      reduceQuery.removeEventListener?.('change', syncScene);
+    };
+  }, []);
 
   return (
     <section id="home" className="hero-section" ref={heroRef}>
@@ -215,6 +283,12 @@ const Hero = ({ darkMode, toggleDarkMode, githubContributions }) => {
       <div className="hero-bg-element hero-bg-1" aria-hidden="true" />
       <div className="hero-bg-element hero-bg-2" aria-hidden="true" />
       <div className="hero-bg-element hero-bg-3" aria-hidden="true" />
+
+      {showHeroScene && (
+        <Suspense fallback={null}>
+          <HeroScene darkMode={darkMode} />
+        </Suspense>
+      )}
 
       <div className="hero-container">
         <motion.div className="hero-grid" variants={containerVariants} {...animationProps}>
