@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="David Rebancos II monogram">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7a2c39" />
+      <stop offset="1" stop-color="#2a5235" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)" />
+  <rect x="3.5" y="3.5" width="57" height="57" rx="13.5" fill="none" stroke="#fffaf7" stroke-opacity=".28" stroke-width="1.4" />
+  <text x="32" y="42.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="-1" fill="#fffaf7">DR</text>
+</svg>
