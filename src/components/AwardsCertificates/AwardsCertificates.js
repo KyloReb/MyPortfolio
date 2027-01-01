@@ -15,6 +15,11 @@ const FILTERS = [
   { id: 'award', label: 'Awards' },
 ];
 
+const SORT_OPTIONS = [
+  { value: 'date', label: 'Date (Newest)' },
+  { value: 'alphabetical', label: 'Alphabetical (A–Z)' },
+];
+
 const ISSUER_CODES = {
   'Cisco Networking Academy': 'CISCO',
   'Anti-Money Laundering Council of the Philippines': 'AMLC',
@@ -72,6 +77,19 @@ const ExternalLinkIcon = ({ className = '' }) => (
 const ChevronRight = () => (
   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="m9 6 6 6-6 6" />
+  </svg>
+);
+
+const ChevronDownIcon = ({ size = 13 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+
+const SortIcon = ({ size = 15 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4 7h12M4 12h8M4 17h5" />
+    <path d="m17 13 3 3 3-3" transform="translate(-2)" />
   </svg>
 );
 
@@ -175,9 +193,66 @@ const AwardsCertificates = () => {
   const [selectedItem, setSelectedItem] = useState(null);
   const [filter, setFilter] = useState('all');
   const [sortBy, setSortBy] = useState('date');
+  const [sortMenuOpen, setSortMenuOpen] = useState(false);
+  const [activeSortIndex, setActiveSortIndex] = useState(0);
   const [showAllMobile, setShowAllMobile] = useState(false);
   const [isInView, setIsInView] = useState(false);
   const sectionRef = useRef(null);
+  const sortMenuRef = useRef(null);
+  const sortTriggerRef = useRef(null);
+  const sortOptionRefs = useRef([]);
+
+  useEffect(() => {
+    if (!sortMenuOpen) return undefined;
+    const selectedIndex = Math.max(
+      0,
+      SORT_OPTIONS.findIndex((option) => option.value === sortBy)
+    );
+    setActiveSortIndex(selectedIndex);
+    const focusTimer = window.setTimeout(() => {
+      sortOptionRefs.current[selectedIndex]?.focus();
+    }, 0);
+    const handlePointerDown = (event) => {
+      if (sortMenuRef.current && !sortMenuRef.current.contains(event.target)) {
+        setSortMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [sortMenuOpen, sortBy]);
+
+  const chooseSort = useCallback((value) => {
+    setSortBy(value);
+    setSortMenuOpen(false);
+    window.requestAnimationFrame(() => sortTriggerRef.current?.focus());
+  }, []);
+
+  const handleSortMenuKeyDown = (event) => {
+    const optionCount = SORT_OPTIONS.length;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setSortMenuOpen(false);
+      sortTriggerRef.current?.focus();
+      return;
+    }
+    if (event.key === 'Tab') {
+      setSortMenuOpen(false);
+      return;
+    }
+    let nextIndex = activeSortIndex;
+    if (event.key === 'ArrowDown') nextIndex = (activeSortIndex + 1) % optionCount;
+    else if (event.key === 'ArrowUp') nextIndex = (activeSortIndex - 1 + optionCount) % optionCount;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = optionCount - 1;
+    else return;
+
+    event.preventDefault();
+    setActiveSortIndex(nextIndex);
+    sortOptionRefs.current[nextIndex]?.focus();
+  };
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') {
@@ -282,17 +357,68 @@ const AwardsCertificates = () => {
             <p className="certificates-count" aria-live="polite">
               Showing {visibleCount} of {awardsCertificates.length}
             </p>
-            <div className="sort-container">
-              <label htmlFor="sort-select" className="sort-label">Sort</label>
-              <select
-                id="sort-select"
-                className="sort-select"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-              >
-                <option value="date">Date (Newest)</option>
-                <option value="alphabetical">Alphabetical</option>
-              </select>
+            <div className="sort-container" ref={sortMenuRef}>
+              <span className="sort-label" id="awards-sort-label">Sort</span>
+              <div className="sort-dropdown">
+                <button
+                  ref={sortTriggerRef}
+                  type="button"
+                  className="sort-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded={sortMenuOpen}
+                  aria-controls="awards-sort-listbox"
+                  aria-labelledby="awards-sort-label awards-sort-value"
+                  onClick={() => setSortMenuOpen((open) => !open)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                      event.preventDefault();
+                      setSortMenuOpen(true);
+                    } else if (event.key === 'Escape') {
+                      setSortMenuOpen(false);
+                    }
+                  }}
+                >
+                  <SortIcon size={15} />
+                  <span id="awards-sort-value" className="sort-trigger-value">
+                    {SORT_OPTIONS.find((option) => option.value === sortBy)?.label || SORT_OPTIONS[0].label}
+                  </span>
+                  <span className="sort-trigger-chevron" aria-hidden="true">
+                    <ChevronDownIcon size={12} />
+                  </span>
+                </button>
+
+                {sortMenuOpen && (
+                  <div
+                    id="awards-sort-listbox"
+                    className="sort-menu"
+                    role="listbox"
+                    aria-labelledby="awards-sort-label"
+                    onKeyDown={handleSortMenuKeyDown}
+                  >
+                    {SORT_OPTIONS.map((option, index) => {
+                      const selected = option.value === sortBy;
+                      return (
+                        <button
+                          key={option.value}
+                          ref={(node) => { sortOptionRefs.current[index] = node; }}
+                          type="button"
+                          role="option"
+                          aria-selected={selected}
+                          tabIndex={-1}
+                          className={`sort-option ${selected ? 'is-selected' : ''}`.trim()}
+                          onMouseEnter={() => setActiveSortIndex(index)}
+                          onClick={() => chooseSort(option.value)}
+                        >
+                          <span className="sort-option-check" aria-hidden="true">
+                            {selected && <CheckIcon size={14} />}
+                          </span>
+                          <span>{option.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -354,6 +480,13 @@ const AwardsCertificates = () => {
                   </h3>
 
                   <p className="item-date">{item.date}</p>
+
+                  <div className="item-mobile-meta">
+                    <span className="item-mobile-date">{item.date}</span>
+                    <span className={`item-status-text ${isAward ? 'is-award' : 'is-verified'}`}>
+                      {isAward ? 'Award' : 'Verified'}
+                    </span>
+                  </div>
 
                   <div className="item-tags">
                     {item.tags.slice(0, 3).map((tag) => (
