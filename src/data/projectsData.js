@@ -19,9 +19,15 @@ export const projects = [
       role: 'Developer',
       context: 'Financial tracking needed a fast, secure desktop-style workflow with cloud-backed data and automated reporting.',
       built: 'Built a .NET 10 financial tracker with a MudBlazor UI, enterprise Google Cloud data integration, and automated reporting.',
-      outcome: 'A lightning-fast, secure financial management console with cloud-backed reporting.',
+      outcome: 'Centralizes multi-branch financial operations — e-money accounts, payroll, wallet management, role-based dashboards, and automated notifications — with secure cloud-backed reporting.',
     },
-    tags: ['C#', '.NET 10', 'MudBlazor', 'Google Cloud', 'Blazor']
+    tags: ['C#', '.NET 10', 'MudBlazor', 'Google Cloud', 'Blazor'],
+    status: 'Production · Internal',
+    proofPoints: [
+      { value: 'Multi-branch', label: 'financial operations' },
+      { value: 'Role-based', label: 'dashboards & access' },
+      { value: 'Automated', label: 'notifications & reporting' },
+    ],
   },
   {
     id: 'nlk-ftp-reports',
@@ -36,9 +42,15 @@ export const projects = [
       role: 'Developer',
       context: 'Daily report archives arrive via FTP/SFTP as password-protected .rar files organized by month, with hundreds of report entries to browse and search.',
       built: 'Built a Blazor Interactive Server app with a three-panel dashboard, UnRAR archive listing and text preview, tabs and split view, regex find with row highlighting, a file watcher, BIN lookup, and ticket verification workflows backed by SQLite.',
-      outcome: 'Lists 900+ archive entries in about 0.14s, keeps previews cached, renders the viewer with a virtualized 160-line window, and supports LAN ticket verification and complaint-sheet export.',
+      outcome: 'Indexes 19K+ line financial reports and lists 900+ archive entries in about 0.14s, with cached previews, a virtualized 160-line viewer, LAN ticket verification, and complaint-sheet export.',
     },
-    tags: ['C#', 'Blazor', 'SQLite', 'UnRAR', 'JavaScript']
+    tags: ['C#', 'Blazor', 'SQLite', 'UnRAR', 'JavaScript'],
+    status: 'Production · Internal',
+    proofPoints: [
+      { value: '900+', label: 'archive entries' },
+      { value: '~0.14s', label: 'archive list' },
+      { value: '19K+', label: 'report lines indexed' },
+    ],
   },
   {
     id: 'inventory-mgmt',
@@ -55,7 +67,8 @@ export const projects = [
       built: 'Built a Windows Forms application for viewing, editing, searching, and exporting inventory data with user roles, activity logging, and SQL Server connectivity.',
       outcome: 'Centralized inventory management with role-based access, activity logging, and exportable data.',
     },
-    tags: ['C#', '.NET Framework', 'Windows Forms', 'SQL Server', 'Entity Framework']
+    tags: ['C#', '.NET Framework', 'Windows Forms', 'SQL Server', 'Entity Framework'],
+    status: 'Public repo',
   },
   {
     id: 'report-generator',
@@ -68,11 +81,17 @@ export const projects = [
     featured: true,
     caseStudy: {
       role: 'Developer',
-      context: 'Transactional reports needed a dedicated way to generate and view multiple report types with controlled access and flexible viewing.',
-      built: 'Built a Windows Forms application that integrates Crystal Reports for rendering, supports QR, POS, and ATM report types, and includes dynamic zoom controls and user session management.',
-      outcome: 'Generates and displays transactional reports across QR, POS, and ATM report types from one desktop tool.',
+      context: 'Transactional reports across QR, POS, and ATM needed controlled access, flexible viewing, and reliable generation.',
+      built: 'Built a three-layer Windows Forms app with QR, POS, and ATM report pipelines, Crystal Reports rendering, Push Model updates, BCrypt auth with legacy migration, RBAC, and structured logging.',
+      outcome: 'Streamlines QR, POS, and ATM transaction reporting with a three-layer push pipeline, role-based access, legacy-safe auth migration, and NUnit/Moq-tested components.',
     },
-    tags: ['C#', '.NET Framework', 'Windows Forms', 'MSSQL', 'Crystal Report']
+    tags: ['C#', '.NET Framework', 'Windows Forms', 'MSSQL', 'Crystal Report'],
+    status: 'Production · Internal',
+    proofPoints: [
+      { value: '3', label: 'report types' },
+      { value: 'RBAC', label: '+ BCrypt auth' },
+      { value: 'NUnit', label: '+ Moq tested' },
+    ],
   },
   {
     id: 'sla-api',
@@ -81,7 +100,8 @@ export const projects = [
     image: 'sla-api.webp',
     screenshots: ['sla-api.webp'],
     categories: ['web', 'api'],
-    tags: ['ASP.NET', 'Web API', 'C#', 'MSSQL', 'Entity Framework', 'Chart.js']
+    tags: ['ASP.NET', 'Web API', 'C#', 'MSSQL', 'Entity Framework', 'Chart.js'],
+    status: 'Public repo'
   },
   {
     id: 'sla-mgmt',
@@ -90,7 +110,8 @@ export const projects = [
     image: 'sla-mgmt.webp',
     screenshots: ['sla-mgmt.webp'],
     categories: ['web'],
-    tags: ['ASP.NET', 'C#', 'MSSQL', 'Entity Framework', 'JavaScript', 'Bootstrap']
+    tags: ['ASP.NET', 'C#', 'MSSQL', 'Entity Framework', 'JavaScript', 'Bootstrap'],
+    status: 'Public repo'
   },
   {
     id: 'ictowers',
@@ -126,7 +147,8 @@ export const projects = [
       description: 'Gameplay trailer with music and game sound effects.',
     },
     categories: ['mobile', 'game'],
-    tags: ['C#', 'Unity', 'Adobe Photoshop']
+    tags: ['C#', 'Unity', 'Adobe Photoshop'],
+    status: 'Case study only'
   },
   {
     id: 'visitor-tracker',
@@ -135,7 +157,8 @@ export const projects = [
     image: 'visitor-tracker.webp',
     screenshots: ['visitor-tracker.webp'],
     categories: ['desktop'],
-    tags: ['C#', 'Adobe Photoshop', 'Unity']
+    tags: ['C#', 'Adobe Photoshop', 'Unity'],
+    status: 'Public repo'
   },
   {
     id: 'e-pocket',
@@ -144,7 +167,8 @@ export const projects = [
     image: 'e-pocket.webp',
     screenshots: ['e-pocket.webp'],
     categories: ['desktop'],
-    tags: ['C#', 'Visual Studio', 'Windows Form', 'MSSQL']
+    tags: ['C#', 'Visual Studio', 'Windows Form', 'MSSQL'],
+    status: 'Public repo'
   },
   {
     id: 'space-attack',
@@ -153,7 +177,8 @@ export const projects = [
     image: 'space-attack.webp',
     screenshots: ['space-attack.webp'],
     categories: ['mobile', 'game'],
-    tags: ['C#', 'Unity', 'Adobe Photoshop']
+    tags: ['C#', 'Unity', 'Adobe Photoshop'],
+    status: 'Case study only'
   },
   {
     id: 'pos-udm',
@@ -162,6 +187,7 @@ export const projects = [
     image: 'pos-udm.webp',
     screenshots: ['pos-udm.webp'],
     categories: ['desktop'],
-    tags: ['C#', 'Adobe Photoshop', 'Unity']
+    tags: ['C#', 'Adobe Photoshop', 'Unity'],
+    status: 'Case study only'
   }
 ];

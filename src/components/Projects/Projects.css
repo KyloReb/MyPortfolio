@@ -2641,3 +2641,144 @@
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Project status badges + measured proof chips
+   ========================================================================== */
+
+.project-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent);
+  background: color-mix(in srgb, var(--card-bg) 80%, transparent);
+  color: var(--text-secondary);
+  font-size: 0.57rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.project-status--production {
+  border-color: color-mix(in srgb, var(--primary-color) 32%, var(--border-color));
+  background: color-mix(in srgb, var(--primary-color) 13%, var(--card-bg));
+  color: var(--primary-text);
+}
+
+.project-status--repo {
+  border-color: color-mix(in srgb, var(--secondary-color) 30%, var(--border-color));
+  background: color-mix(in srgb, var(--secondary-color) 12%, var(--card-bg));
+  color: var(--secondary-text);
+}
+
+.project-status--case {
+  border-color: color-mix(in srgb, var(--border-color) 80%, transparent);
+  background: color-mix(in srgb, var(--card-bg) 78%, transparent);
+  color: var(--text-secondary);
+}
+
+.project-status--compact {
+  font-size: 0.52rem;
+  padding: 0.14rem 0.42rem;
+  letter-spacing: 0.065em;
+}
+
+.project-proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin-top: 0.15rem;
+}
+
+.project-proof-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28rem;
+  max-width: 100%;
+  padding: 0.28rem 0.55rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--primary-color) 20%, var(--border-color));
+  background: color-mix(in srgb, var(--card-bg) 82%, transparent);
+  color: var(--text-color);
+  font-size: 0.67rem;
+  line-height: 1.3;
+}
+
+.project-proof-chip strong {
+  flex-shrink: 0;
+  color: var(--primary-text);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.project-proof-chip span {
+  color: var(--text-color);
+  opacity: 0.78;
+}
+
+.project-proof--compact {
+  gap: 0.28rem;
+  margin-top: 0.05rem;
+}
+
+.project-proof--compact .project-proof-chip {
+  padding: 0.16rem 0.4rem;
+  border-radius: 8px;
+  font-size: 0.58rem;
+  gap: 0.2rem;
+}
+
+.project-proof--compact .project-proof-chip strong {
+  font-size: 0.62rem;
+}
+
+/* Dark lead card gets glass proof/status treatments */
+.featured-lead .project-status {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.featured-lead .project-proof-chip {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.featured-lead .project-proof-chip strong {
+  color: #fff;
+}
+
+.featured-lead .project-proof-chip span {
+  color: rgba(255, 255, 255, 0.82);
+  opacity: 1;
+}
+
+.featured-compact .project-status--compact {
+  margin: 0.05rem 0 0.08rem;
+}
+
+@media (max-width: 767px) {
+  .featured-compact .project-proof--compact {
+    margin-top: 0;
+  }
+
+  .featured-compact .project-proof--compact .project-proof-chip {
+    font-size: 0.56rem;
+    padding: 0.14rem 0.35rem;
+  }
+
+  .projects-grid .project-status--compact {
+    margin-bottom: 0.12rem;
+    font-size: 0.5rem;
+    padding: 0.12rem 0.36rem;
+  }
+}

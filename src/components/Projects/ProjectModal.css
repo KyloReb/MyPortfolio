@@ -1082,3 +1082,80 @@
     border-width: 2px;
   }
 }
+
+/* ==========================================================================
+   Project modal proof strip
+   ========================================================================== */
+
+.project-modal-eyebrow .project-status {
+  font-size: 0.6rem;
+}
+
+.project-modal-proof {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--primary-color) 22%, var(--border-color));
+  border-radius: 16px;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--card-bg) 92%, var(--primary-color) 8%) 0%,
+      color-mix(in srgb, var(--card-bg) 95%, var(--secondary-color) 5%) 100%
+    );
+  box-shadow: 0 12px 28px -24px color-mix(in srgb, var(--primary-color) 55%, transparent);
+}
+
+.project-modal-proof-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  min-width: 0;
+  padding: 0.72rem 0.82rem;
+}
+
+.project-modal-proof-item + .project-modal-proof-item {
+  border-left: 1px solid color-mix(in srgb, var(--border-color) 76%, transparent);
+}
+
+.project-modal-proof-item strong {
+  overflow-wrap: anywhere;
+  color: var(--primary-text);
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.project-modal-proof-item span {
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+
+@media (max-width: 767px) {
+  .project-modal-proof-item {
+    padding: 0.55rem 0.55rem;
+  }
+
+  .project-modal-proof-item strong {
+    font-size: 0.85rem;
+  }
+
+  .project-modal-proof-item span {
+    font-size: 0.64rem;
+    line-height: 1.3;
+  }
+}
+
+@media (max-width: 360px) {
+  .project-modal-proof {
+    grid-template-columns: 1fr;
+  }
+
+  .project-modal-proof-item + .project-modal-proof-item {
+    border-left: 0;
+    border-top: 1px solid color-mix(in srgb, var(--border-color) 76%, transparent);
+  }
+}

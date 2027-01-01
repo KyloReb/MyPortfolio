@@ -39,6 +39,36 @@ const ProjectImage = ({ src, alt, title }) => {
   );
 };
 
+const getStatusClass = (status) => {
+  if (status === 'Production · Internal') return 'production';
+  if (status === 'Public repo') return 'repo';
+  return 'case';
+};
+
+const ProjectStatus = ({ status, className = '' }) => {
+  if (!status) return null;
+  return (
+    <span className={`project-status project-status--${getStatusClass(status)} ${className}`.trim()}>
+      {status}
+    </span>
+  );
+};
+
+const ProofChips = ({ points, compact = false }) => {
+  if (!points?.length) return null;
+  const visible = compact ? points.slice(0, 2) : points;
+  return (
+    <div className={`project-proof ${compact ? 'project-proof--compact' : ''}`}>
+      {visible.map((point) => (
+        <span key={`${point.value}-${point.label}`} className="project-proof-chip">
+          <strong>{point.value}</strong>
+          <span>{point.label}</span>
+        </span>
+      ))}
+    </div>
+  );
+};
+
 const SpotlightBackdrop = ({ webpSrc, gifSrc, posterSrc }) => {
   const backdropRef = useRef(null);
   const [canAnimate, setCanAnimate] = useState(false);
@@ -168,6 +198,7 @@ const FeaturedLeadCard = ({ project, onOpen }) => {
       <div className="featured-lead-content">
         <div className="featured-lead-meta">
           <span className="featured-badge">Featured project</span>
+          <ProjectStatus status={project.status} />
         </div>
         <h3 className="featured-lead-title">
           <button type="button" className="featured-title-button" onClick={onOpen}>
@@ -175,6 +206,7 @@ const FeaturedLeadCard = ({ project, onOpen }) => {
           </button>
         </h3>
         <p className="featured-lead-context">{study?.context || project.description}</p>
+        <ProofChips points={project.proofPoints} />
         <div className="featured-lead-tags">
           {project.tags.slice(0, 4).map((tag) => (
             <span key={tag} className="featured-lead-tag">{tag}</span>
@@ -232,7 +264,9 @@ const FeaturedCompactCard = ({ project, onOpen }) => {
             </a>
           )}
         </div>
+        <ProjectStatus status={project.status} className="project-status--compact" />
         <p className="featured-compact-context">{study?.context || project.description}</p>
+        <ProofChips points={project.proofPoints} compact />
         <div className="featured-compact-footer">
           <div className="featured-compact-tags">
             {project.tags.slice(0, 3).map((tag) => (
@@ -488,6 +522,22 @@ const Projects = () => {
     []
   );
 
+  useEffect(() => {
+    const handleOpenProject = (event) => {
+      const projectId = event.detail?.projectId;
+      if (!projectId) return;
+      const project = projects.find((item) => item.id === projectId);
+      if (!project) return;
+      const list = project.featured ? featuredProjects : moreProjects;
+      const listIndex = list.findIndex((item) => item.id === projectId);
+      if (listIndex < 0) return;
+      document.getElementById('projects')?.scrollIntoView({ block: 'start' });
+      openModal(list, listIndex);
+    };
+    window.addEventListener('portfolio:open-project', handleOpenProject);
+    return () => window.removeEventListener('portfolio:open-project', handleOpenProject);
+  }, [featuredProjects, moreProjects, openModal]);
+
   return (
     <section id="projects" className="projects-section" aria-labelledby="projects-heading">
       <div className="section-atmosphere section-atmosphere--projects" aria-hidden="true" />
@@ -644,6 +694,7 @@ const Projects = () => {
                 </div>
 
                 <div className="project-body">
+                  <ProjectStatus status={project.status} className="project-status--compact" />
                   <div className="project-title-row">
                     <h3 className="project-title">{project.title}</h3>
                     {project.github && (

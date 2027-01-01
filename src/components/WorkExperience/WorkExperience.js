@@ -192,6 +192,21 @@ const ExperienceCard = ({
                                   {item.tech && <span className="card-project-tech">{item.tech}</span>}
                                 </div>
                                 <p>{item.text}</p>
+                                {item.projectId && (
+                                  <button
+                                    type="button"
+                                    className="card-project-link"
+                                    onClick={() => {
+                                      window.dispatchEvent(new CustomEvent('portfolio:open-project', {
+                                        detail: { projectId: item.projectId },
+                                      }));
+                                    }}
+                                    aria-label={`View ${item.project} project details`}
+                                  >
+                                    View project
+                                    <span aria-hidden="true">→</span>
+                                  </button>
+                                )}
                               </div>
                             </motion.li>
                           ))}

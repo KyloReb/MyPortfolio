@@ -26,10 +26,16 @@ const getCategoryLabel = (categories = []) =>
   categories.map((category) => CATEGORY_LABELS[category] || category).join(' · ');
 
 const CASE_SECTIONS = [
-  { key: 'context', number: '01', label: 'Context' },
-  { key: 'built', number: '02', label: 'What I built' },
-  { key: 'outcome', number: '03', label: 'Outcome' },
+  { key: 'context', number: '01', label: 'Problem' },
+  { key: 'built', number: '02', label: 'Built' },
+  { key: 'outcome', number: '03', label: 'Result' },
 ];
+
+const getStatusClass = (status) => {
+  if (status === 'Production · Internal') return 'production';
+  if (status === 'Public repo') return 'repo';
+  return 'case';
+};
 
 const ModalImage = ({ src, alt, title }) => {
   const fallback = (
@@ -288,6 +294,11 @@ const ProjectModal = ({ projects, currentIndex, onClose, onNavigate, resolveImg,
               {project.featured && (
                 <span className="project-modal-featured">Featured</span>
               )}
+              {project.status && (
+                <span className={`project-status project-status--${getStatusClass(project.status)}`}>
+                  {project.status}
+                </span>
+              )}
             </div>
             <h3 id="project-modal-title" className="project-modal-title">
               {project.title}
@@ -412,6 +423,16 @@ const ProjectModal = ({ projects, currentIndex, onClose, onNavigate, resolveImg,
           >
             {project.caseStudy ? (
               <div className="project-case-study">
+                {project.proofPoints?.length > 0 && (
+                  <div className="project-modal-proof" aria-label="Project impact metrics">
+                    {project.proofPoints.map((point) => (
+                      <div key={`${point.value}-${point.label}`} className="project-modal-proof-item">
+                        <strong>{point.value}</strong>
+                        <span>{point.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {CASE_SECTIONS.map(({ key, number, label }) => (
                   <section key={key} className="project-case-section">
                     <span className="project-case-number" aria-hidden="true">{number}</span>

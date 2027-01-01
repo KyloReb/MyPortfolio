@@ -6,26 +6,29 @@ export const experienceData = [
         company: "Nationlink",
         role: "Digital Network Associate",
         date: "Jul 2024 – Present",
-        description: "Developing and maintaining business intelligence and CRM web applications using ASP.NET MVC/Core and Web API, integrating interactive dashboards and automated email notifications. Performing NOC duties ensuring 24/7 system uptime for ATM, POS, and EMV networks, and generating daily performance reports for internal analytics.",
+        description: "Builds and maintains production BI and CRM web applications with ASP.NET MVC/Core and Web API, delivers interactive dashboards and automated notifications, and supports 24/7 ATM, POS, and EMV network operations with daily performance reporting.",
         responsibilities: [
-            "Developed and maintained BI and CRM web applications using ASP.NET MVC/Core and Web API, with interactive dashboards and automated email notifications.",
-            "Performed NOC duties ensuring 24/7 uptime for ATM, POS, and EMV networks, and generated and published daily performance reports for internal analytics."
+            "Build and maintain BI/CRM web applications with ASP.NET MVC/Core and Web API — role-based workflows, interactive dashboards, and automated email notifications for daily operations.",
+            "Support 24/7 NOC monitoring for ATM, POS, and EMV networks and publish daily performance reports that keep internal teams aligned on uptime and transaction health."
         ],
         projectHighlights: [
             {
                 project: "NLK FTP Reports",
+                projectId: "nlk-ftp-reports",
                 tech: "Blazor Server · C# · SQLite",
-                text: "Searches 19,000+ line financial transaction reports inside encrypted archives with UI virtualization, caching, IMAP email intake, and Google Sheets export."
+                text: "Indexes 19K+ line financial reports and lists 900+ encrypted archive entries in ~0.14s with cached previews, a virtualized 160-line viewer, IMAP intake, and Google Sheets export."
             },
             {
                 project: "Finance Management Console (FMC)",
+                projectId: "finance-mgmt",
                 tech: "Blazor · .NET · REST API",
                 text: "Centralizes multi-branch financial operations with e-money accounts, payroll processing, wallet management, role-based dashboards, and API-driven email notifications."
             },
             {
                 project: "Report Generator (ReportGen)",
+                projectId: "report-generator",
                 tech: "WinForms · SQL Server · Crystal Reports",
-                text: "Three-layer QR, POS, and ATM transaction reporting app with a Push Model pipeline, BCrypt auth with legacy migration, RBAC, structured logging, and NUnit/Moq tests."
+                text: "Powers QR, POS, and ATM reporting through a three-layer Push Model pipeline with RBAC, BCrypt auth migration, structured logging, and NUnit/Moq-tested components."
             }
         ],
         technologies: ["ASP.NET MVC", ".NET Core", "Web API", "Business Intelligence", "CRM", "NOC"],
