@@ -54,13 +54,28 @@ const ProjectStatus = ({ status, className = '' }) => {
   );
 };
 
-const ProofChips = ({ points, compact = false }) => {
+const ProofStrip = ({ points }) => {
   if (!points?.length) return null;
-  const visible = compact ? points.slice(0, 2) : points;
   return (
-    <div className={`project-proof ${compact ? 'project-proof--compact' : ''}`}>
-      {visible.map((point) => (
-        <span key={`${point.value}-${point.label}`} className="project-proof-chip">
+    <div className="project-proof-strip" aria-label="Project impact metrics">
+      {points.map((point) => (
+        <div key={`${point.value}-${point.label}`} className="project-proof-cell">
+          <strong>{point.value}</strong>
+          <span>{point.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const ProofLine = ({ points }) => {
+  if (!points?.length) return null;
+  const visible = points.slice(0, 2);
+  return (
+    <div className="project-proof-line" aria-label="Project impact metrics">
+      {visible.map((point, index) => (
+        <span key={`${point.value}-${point.label}`} className="project-proof-line-item">
+          {index > 0 && <span className="project-proof-line-sep" aria-hidden="true">·</span>}
           <strong>{point.value}</strong>
           <span>{point.label}</span>
         </span>
@@ -206,7 +221,7 @@ const FeaturedLeadCard = ({ project, onOpen }) => {
           </button>
         </h3>
         <p className="featured-lead-context">{study?.context || project.description}</p>
-        <ProofChips points={project.proofPoints} />
+        <ProofStrip points={project.proofPoints} />
         <div className="featured-lead-tags">
           {project.tags.slice(0, 4).map((tag) => (
             <span key={tag} className="featured-lead-tag">{tag}</span>
@@ -266,7 +281,7 @@ const FeaturedCompactCard = ({ project, onOpen }) => {
         </div>
         <ProjectStatus status={project.status} className="project-status--compact" />
         <p className="featured-compact-context">{study?.context || project.description}</p>
-        <ProofChips points={project.proofPoints} compact />
+        <ProofLine points={project.proofPoints} />
         <div className="featured-compact-footer">
           <div className="featured-compact-tags">
             {project.tags.slice(0, 3).map((tag) => (

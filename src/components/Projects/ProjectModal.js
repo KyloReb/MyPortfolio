@@ -442,6 +442,24 @@ const ProjectModal = ({ projects, currentIndex, onClose, onNavigate, resolveImg,
                     </div>
                   </section>
                 ))}
+
+                {project.capabilities?.length > 0 && (
+                  <div className="project-capabilities">
+                    <h4 className="project-capabilities-title">Capabilities</h4>
+                    <ul className="project-capabilities-list">
+                      {project.capabilities.map((capability) => (
+                        <li key={capability}>{capability}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {project.engineeringNote && (
+                  <p className="project-engineering-note">
+                    <strong>Engineering note</strong>
+                    {project.engineeringNote}
+                  </p>
+                )}
               </div>
             ) : (
               <p className="project-modal-desc">{project.description}</p>
